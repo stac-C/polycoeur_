@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container submissions-list" style="max-width:1100px;margin:2rem auto;">
+  <h2>Mes soumissions</h2>
+  <p>Historique de vos soumissions et leur statut.</p>
+  <div class="table-responsive">
+    <table class="table submissions-table">
+      <thead><tr><th>Titre</th><th>Statut</th><th>Envoyé le</th></tr></thead>
+      <tbody>
+        {% for s in submissions %}
+        <tr>
+          <td data-label="Titre">{{ s.title }}</td>
+          <td data-label="Statut">{{ s.get_status_display }}</td>
+          <td data-label="Envoyé le">{{ s.created_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Vous n'avez aucune soumission.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

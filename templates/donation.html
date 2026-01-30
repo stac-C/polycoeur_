@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .donation-container {
+        max-width: 1000px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+
+    .donation-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .donation-header h1 {
+        font-size: 2.5rem;
+        margin: 0 0 1rem 0;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+    }
+
+    .donation-header p {
+        font-size: 1.1rem;
+        color: #666;
+        max-width: 600px;
+        margin: 0 auto 2rem;
+        line-height: 1.6;
+    }
+
+    .donation-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .donation-info {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+        padding: 2rem;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(0, 102, 204, 0.1);
+    }
+
+    .donation-info h2 {
+        font-size: 1.5rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+    }
+
+    .donation-benefits {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .donation-benefits li {
+        padding: 0.8rem 0 0.8rem 2.5rem;
+        position: relative;
+        color: #333;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+    .donation-benefits li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #FF9900;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .impact-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .stat {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        text-align: center;
+        border: 1px solid #e0e0e0;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #0066CC;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.5rem;
+    }
+
+    .donation-form-wrapper {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e0e0e0;
+    }
+
+    .donation-form-wrapper h2 {
+        font-size: 1.5rem;
+        color: #333;
+        margin: 0 0 1.5rem 0;
+        text-align: center;
+    }
+
+    .amount-selection {
+        margin-bottom: 2.5rem;
+    }
+
+    .amount-selection label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .preset-amounts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .preset-amount {
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.75rem;
+        background: white;
+        cursor: pointer;
+        font-weight: 600;
+        color: #666;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    .preset-amount:hover {
+        border-color: #0066CC;
+        color: #0066CC;
+        background: rgba(0, 102, 204, 0.05);
+    }
+
+    .preset-amount.active {
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border-color: #0066CC;
+    }
+
+    .custom-amount {
+        margin-bottom: 2rem;
+    }
+
+    .custom-amount label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+    }
+
+    .custom-amount input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.75rem;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .custom-amount input:focus {
+        outline: none;
+        border-color: #0066CC;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .payment-method {
+        margin-bottom: 2rem;
+    }
+
+    .payment-method label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .payment-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .payment-option {
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.75rem;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .payment-option:hover {
+        border-color: #0066CC;
+        background: rgba(0, 102, 204, 0.05);
+    }
+
+    .payment-option input[type="radio"] {
+        cursor: pointer;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 102, 204, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .thank-you-message {
+        text-align: center;
+        margin-top: 3rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, rgba(255, 153, 0, 0.1) 0%, rgba(0, 102, 204, 0.1) 100%);
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255, 153, 0, 0.2);
+    }
+
+    .thank-you-message h3 {
+        color: #FF9900;
+        font-size: 1.3rem;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .thank-you-message p {
+        color: #666;
+        margin: 0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .donation-container {
+            margin: 2rem auto;
+        }
+
+        .donation-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .donation-header p {
+            font-size: 1rem;
+        }
+
+        .donation-content {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .donation-info {
+            padding: 1.5rem;
+        }
+
+        .donation-form-wrapper {
+            padding: 1.5rem;
+        }
+
+        .preset-amounts {
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+        }
+
+        .payment-options {
+            grid-template-columns: 1fr;
+        }
+
+        .impact-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .donation-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .donation-header {
+            margin-bottom: 2rem;
+        }
+
+        .donation-form-wrapper {
+            padding: 1rem;
+        }
+
+        .donation-info {
+            padding: 1rem;
+        }
+
+        .donation-info h2 {
+            font-size: 1.2rem;
+        }
+
+        .preset-amounts {
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .preset-amount {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .submit-btn {
+            padding: 0.9rem;
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="donation-container">
+    <!-- Header Section -->
+    <div class="donation-header">
+        <h1>Soutenez Notre Cause</h1>
+        <p>Votre générosité nous aide à continuer notre mission et à créer un impact positif dans notre communauté. Chaque don, peu importe son montant, compte.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="donation-content">
+        <!-- Information Section -->
+        <div class="donation-info">
+            <h2>Pourquoi Donner ?</h2>
+            <ul class="donation-benefits">
+                <li>Soutenir des projets innovants et impactants</li>
+                <li>Contribuer au développement de la communauté</li>
+                <li>Reçu fiscal pour les dons (si applicable)</li>
+                <li>Accès à nos rapports d'impact annuels</li>
+                <li>Recevoir des mises à jour exclusives</li>
+                <li>Devenir un membre de notre communauté</li>
+            </ul>
+
+            <div class="impact-stats">
+                <div class="stat">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Contributeurs</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">50k€</div>
+                    <div class="stat-label">Collectés</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donation Form Section -->
+        <div class="donation-form-wrapper">
+            <h2>Faire un Don</h2>
+            <form action="" method="post" id="donationForm">
+                {% csrf_token %}
+
+                <!-- Preset Amounts -->
+                <div class="amount-selection">
+                    <label>Montants prédéfinis (en €)</label>
+                    <div class="preset-amounts">
+                        <button type="button" class="preset-amount" data-amount="100">100€</button>
+                        <button type="button" class="preset-amount" data-amount="500">500€</button>
+                        <button type="button" class="preset-amount" data-amount="1000">1000€</button>
+                        <button type="button" class="preset-amount" data-amount="5000">5000€</button>
+                    </div>
+                </div>
+
+                <!-- Custom Amount -->
+                <div class="custom-amount">
+                    <label for="customAmount">Montant personnalisé (100€ - 10 000€)</label>
+                    <input 
+                        type="number" 
+                        id="customAmount" 
+                        name="amount" 
+                        min="100" 
+                        max="10000" 
+                        placeholder="Entrez votre montant"
+                        required
+                    >
+                </div>
+
+                <!-- Payment Method -->
+                <div class="payment-method">
+                    <label>Méthode de paiement</label>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="card" checked>
+                            <span>💳 Carte bancaire</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="paypal">
+                            <span>🅿️ PayPal</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">Procéder au Paiement</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thank You Message -->
+    <div class="thank-you-message">
+        <h3>🙏 Merci pour votre soutien !</h3>
+        <p>Votre contribution est essentielle pour continuer notre travail. Vous recevrez une confirmation de votre don par email.</p>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.preset-amount').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const amount = btn.dataset.amount;
+            document.getElementById('customAmount').value = amount;
+            
+            // Update active state
+            document.querySelectorAll('.preset-amount').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    // Clear active state when user types custom amount
+    document.getElementById('customAmount').addEventListener('input', () => {
+        document.querySelectorAll('.preset-amount').forEach(b => b.classList.remove('active'));
+    });
+</script>
+{% endblock %}

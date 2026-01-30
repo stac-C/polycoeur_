@@ -1,0 +1,1129 @@
+{% extends 'base.html' %}
+{# json_script not available in this environment; metric JSON provided by the view in 'metric_monthly_articles_json' #}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/dashboard-info.css">
+  <style>
+    .dashboard-page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 1.2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 102, 204, 0.2);
+    }
+
+    .dashboard-header h2 {
+        margin: 0 0 1.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .dashboard-controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .control-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0.95;
+    }
+
+    .control-group select,
+    .control-group input {
+        padding: 0.6rem;
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 0.5rem;
+        background: rgba(255,255,255,0.1);
+        color: white;
+        font-size: 0.9rem;
+    }
+
+    .control-group select option {
+        background: #0066CC;
+        color: white;
+    }
+
+    .control-group input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .dashboard-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .theme-toggle,
+    #refreshMetricsBtn {
+        padding: 0.6rem 1.2rem;
+        background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.4);
+        color: white;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover,
+    #refreshMetricsBtn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+    }
+
+    .stat-indicator { 
+        font-size: 0.75rem; 
+        margin-top: 0.5rem;
+        opacity: 0.9;
+    }
+
+    /* small spinner for refresh actions */
+    .inline-spinner { 
+        display: inline-block; 
+        width: 16px; 
+        height: 16px; 
+        border-radius: 50%; 
+        border: 2px solid rgba(0,0,0,0.15); 
+        border-top-color: rgba(0,0,0,0.6); 
+        animation: spin 0.8s linear infinite; 
+        vertical-align: middle; 
+        margin-left: 0.5rem; 
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* toast */
+    .toast-container { 
+        position: fixed; 
+        top: 1rem; 
+        right: 1rem; 
+        z-index: 1050; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 0.5rem; 
+    }
+
+    .toast { 
+        min-width: 200px; 
+        max-width: 360px; 
+        padding: 0.6rem 0.9rem; 
+        border-radius: 6px; 
+        box-shadow: 0 3px 8px rgba(0,0,0,0.12); 
+        color: #fff; 
+        font-weight: 500; 
+    }
+
+    .toast-success { background: #28a745; }
+    .toast-error { background: #dc3545; }
+    .toast-info { background: #0066cc; }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        transform: translateY(-4px);
+    }
+
+    .card-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #666;
+        margin: 0 0 0.75rem 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0066CC;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-page {
+            padding: 1rem;
+        }
+
+        .dashboard-header {
+            padding: 1.5rem;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .dashboard-controls {
+            grid-template-columns: 1fr;
+        }
+
+        .cards-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <h2>📊 Tableau de Bord — Administration</h2>
+        <div class="dashboard-controls">
+            <div class="control-group">
+                <label for="adminRange">Période:</label>
+                <select id="adminRange" aria-label="Choisir la période">
+                    <option value="7">7 jours</option>
+                    <option value="30" selected>30 jours</option>
+                    <option value="90">90 jours</option>
+                    <option value="180">180 jours</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="autoRefresh">Auto-actualiser:</label>
+                <select id="autoRefresh" aria-label="Fréquence actualisation">
+                    <option value="0" selected>Désactivé</option>
+                    <option value="30">30s</option>
+                    <option value="60">1 min</option>
+                    <option value="300">5 min</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="metricsPollInterval">Métriques (poll):</label>
+                <select id="metricsPollInterval" aria-label="Intervalle poll métriques" title="Fréquence de rafraîchissement des métriques persistées">
+                    <option value="0">Désactivé</option>
+                    <option value="15" selected>15s</option>
+                    <option value="30">30s</option>
+                    <option value="60">1 min</option>
+                    <option value="300">5 min</option>
+                </select>
+            </div>
+
+            <div class="control-group" style="flex-direction: row; align-items: center; justify-content: flex-start;">
+                <label style="margin-bottom: 0;">
+                    <input type="checkbox" id="pollSuccessToast"> Toaster poll
+                </label>
+            </div>
+
+            <div class="dashboard-buttons">
+                <button class="theme-toggle" id="themeToggle" aria-label="Basculer mode sombre">🌙</button>
+                <button id="refreshMetricsBtn" aria-label="Rafraîchir métriques" title="Rafraîchir métriques">🔄 Rafraîchir</button>
+                <span id="refreshSpinner" class="inline-spinner" role="status" aria-hidden="true" style="display:none"></span>
+            </div>
+        </div>
+        <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <!-- Dashboard Info Bar -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%); border-radius: 1rem; margin-bottom: 2rem;">
+        <div>
+            <div style="font-size: 0.85rem; color: #999; font-weight: 600;">Période:</div>
+            <div style="font-size: 1.1rem; color: #0066CC; font-weight: 700;" id="periodDisplay">30 jours</div>
+        </div>
+        <div>
+            <div style="font-size: 0.85rem; color: #999; font-weight: 600;">Auto-actualisation:</div>
+            <div style="font-size: 1.1rem; color: #0066CC; font-weight: 700;" id="refreshDisplay">Désactivée</div>
+        </div>
+        <div>
+            <div style="font-size: 0.85rem; color: #999; font-weight: 600;">Dernière mise à jour:</div>
+            <div style="font-size: 1.1rem; color: #0066CC; font-weight: 700;" id="lastUpdateDisplay">À l'instant</div>
+        </div>
+        <div>
+            <div style="font-size: 0.85rem; color: #999; font-weight: 600;">Dernière métriques:</div>
+            <div style="font-size: 1.1rem; color: #0066CC; font-weight: 700;" id="metricsLastUpdateDisplay">—</div>
+        </div>
+    </div>
+
+  <section class="cards-grid">
+    <div class="card">
+      <div class="card-title">📋 En attente</div>
+      <div class="card-value" id="pendingCount">{{ total_pending }}</div>
+      <div class="stat-indicator" id="pendingTrend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">✅ Approuvés</div>
+      <div class="card-value" id="approvedCount">{{ total_approved }}</div>
+      <div class="stat-indicator" id="approvedTrend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">❌ Rejetés</div>
+      <div class="card-value" id="rejectedCount">{{ total_rejected }}</div>
+      <div class="stat-indicator" id="rejectedTrend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📰 Articles publiés</div>
+      <div class="card-value" id="articlesCount">{{ total_articles }}</div>
+      <div class="stat-indicator" id="articlesTrend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">❤️ Total likes</div>
+      <div class="card-value" id="totalLikes">{{ total_likes|default:'0' }}</div>
+      <div class="stat-indicator">Likes cumulés</div>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Utilisateurs actifs</div>
+      <div class="card-value" id="activeUsers">-</div>
+      <div class="stat-indicator">Période sélectionnée</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Moyenne/jour</div>
+      <div class="card-value" id="avgSubmissions">-</div>
+      <div class="stat-indicator">Soumissions</div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-card">
+      <h4>📊 Soumissions par jour</h4>
+      <div class="chart-wrapper"><canvas id="adminChart"></canvas></div>
+    </div>
+    <div class="chart-card small">
+      <h4>🎯 Répartition par statut</h4>
+      <div class="chart-wrapper small"><canvas id="adminStatusChart"></canvas></div>
+    </div>
+  </section>
+  
+  <!-- Additional charts row -->
+  <section class="charts">
+    <div class="chart-card">
+      <h4>🏷️ Top catégories</h4>
+      <div class="chart-wrapper"><canvas id="adminTopCategoriesChart"></canvas></div>
+    </div>
+    <div class="chart-card small">
+      <h4>⏱️ Temps moyen d'approbation</h4>
+      <div class="chart-wrapper small"><canvas id="adminApprovalTimeChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Recent activity feed with better formatting -->
+  <section class="cards-grid" style="margin-top: 2rem;">
+    <div class="card" style="grid-column: 1 / -1">
+      <div class="card-title">📝 Activité récente (dernières 20 actions)</div>
+      <div id="recentActivity" style="max-height:300px;overflow-y:auto;padding-top:.5rem">
+        <em>Aucune activité pour le moment.</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- Additional Sections for Admin - Performance Stats -->
+  <section class="cards-grid">
+    <div class="card">
+      <div class="card-title">⚡ Performance</div>
+      <div style="margin: 1rem 0;">
+        <p><strong>Taux d'approbation:</strong> <span id="adminApprovalRate" style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">-</span>%</p>
+        <p><strong>Soumissions/jour (moy):</strong> <span id="adminAvgDaily">-</span></p>
+        <p><strong>Temps moy d'approbation:</strong> <span id="adminAvgApprovalTime">{{ metric_avg_approval_days|default:'-' }}</span> jours</p>
+        <div style="margin-top: .75rem">
+          <strong>Articles ce mois:</strong>
+          <div style="display:flex; align-items:center; gap:1rem; margin-top:.5rem">
+            <div style="flex:1">
+              <div style="font-size:1.25rem; font-weight:bold" id="adminThisMonthArticles">-</div>
+              <div style="font-size:0.85rem; color:var(--secondary)">Depuis le 1er du mois</div>
+            </div>
+            <div style="width:220px; height:56px;">
+              <canvas id="articlesThisMonthChart" style="width:100%; height:56px"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Contenu</div>
+      <div style="margin: 1rem 0;">
+        <p><strong>Catégorie la plus active:</strong> <span id="adminTopCategory" style="color: var(--primary);">-</span></p>
+        <p><strong>Soumissions en attente:</strong> <span id="adminPendingStats" style="font-size: 1.1rem; color: #ffc107;">{% if metric_submissions_summary %}{{ metric_submissions_summary.pending }}{% else %}{{ total_pending }}{% endif %}</span></p>
+        <p><strong>Articles publiés ce mois:</strong> <span id="adminThisMonthArticles">-</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top Liked Articles Section -->
+  <section class="cards-grid" style="margin-top: 1rem;">
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-title">📚 Top 10 Articles les plus aimés</div>
+      <div id="adminTopLikedArticles" style="max-height: 350px; overflow-y: auto;">
+        <em>Chargement...</em>
+      </div>
+      {% if metric_monthly_articles_list %}
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">📅 Articles par mois (données persistées)</div>
+        <div style="padding:.5rem; max-height:260px; overflow:auto;">
+          <canvas id="monthlyArticlesChart" style="max-height:140px; width:100%;"></canvas>
+            <script id="metricMonthlyData" type="application/json">{{ metric_monthly_articles_json|default:'[0.5]'|safe }}</script>
+          <table class="table table-sm" style="width:100%; border-collapse: collapse; margin-top:.5rem;">
+            <thead><tr><th style="text-align:left">Mois</th><th style="text-align:right">Articles</th></tr></thead>
+            <tbody>
+            {% for month, count in metric_monthly_articles_list %}
+              <tr>
+                <td style="padding:.25rem .5rem">{{ month }}</td>
+                <td style="padding:.25rem .5rem; text-align:right">{{ count }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+      {# Removed dictsortreversed block; `metric_monthly_articles_list` is used above for the persisted monthly table. #}
+    </div>
+  </section>
+
+  <!-- Top Users Section -->
+  <section class="cards-grid">
+    {% comment %} <div class="card" style="grid-column: 1 / 2;">
+      <div class="card-title">🛂 Top Contributeurs</div>
+      <div id="adminTopUsers" style="max-height: 300px; overflow-y: auto;">
+        <em>Chargement...</em>
+      </div>
+    </div> {% endcomment %}
+    <div class="card" style="grid-column: 1;">
+      <div class="card-title">🏷️ Distribution des catégories</div>
+      <div id="adminCategoryStats" style="max-height: 300px; overflow-y: auto;">
+        <em>Chargement...</em>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards-grid">
+    <div class="card" style="grid-column: 1;">
+      <div class="card-title">🛂 Top Contributeurs</div>
+      <div id="adminTopUsers" style="max-height: 300px; overflow-y: auto;">
+        <em>Chargement...</em>
+      </div>
+    </div>
+    {% comment %} <div class="card" style="grid-column: 2 / -1;">
+      <div class="card-title">🏷️ Distribution des catégories</div>
+      <div id="adminCategoryStats" style="max-height: 300px; overflow-y: auto;">
+        <em>Chargement...</em>
+      </div> {% endcomment %}
+    </div>
+  </section>
+
+  <section class="cards-grid">
+  <!-- Admin Actions Panel -->
+  <section class="cards-grid" style="margin-top: 2rem;">
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-title">⚙️ Actions d'administration</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        <a href="{% url 'articles:admin_pending' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: 6px; background: rgba(0, 102, 204, 0.1); color: var(--primary); text-decoration: none; border: 1px solid rgba(0, 102, 204, 0.2); transition: all 0.2s;">
+          <span style="font-size: 1.5rem;">⏳</span>
+          <div>
+            <strong>Approuver les soumissions</strong>
+            <small style="display: block; color: var(--secondary); margin-top: 0.25rem;">Gérer les demandes en attente</small>
+          </div>
+        </a>
+        <a href="{% url 'admin:articles_article_changelist' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: 6px; background: rgba(40, 167, 69, 0.1); color: #28a745; text-decoration: none; border: 1px solid rgba(40, 167, 69, 0.2); transition: all 0.2s;">
+          <span style="font-size: 1.5rem;">📰</span>
+          <div>
+            <strong>Gérer les articles</strong>
+            <small style="display: block; color: var(--secondary); margin-top: 0.25rem;">Éditer, supprimer, modifier</small>
+          </div>
+        </a>
+        <a href="{% url 'admin:auth_user_changelist' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: 6px; background: rgba(108, 117, 125, 0.1); color: #6c757d; text-decoration: none; border: 1px solid rgba(108, 117, 125, 0.2); transition: all 0.2s;">
+          <span style="font-size: 1.5rem;">👥</span>
+          <div>
+            <strong>Gérer les utilisateurs</strong>
+            <small style="display: block; color: var(--secondary); margin-top: 0.25rem;">Permissions, activité, rôles</small>
+          </div>
+        </a>
+        <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: 6px; background: rgba(253, 126, 20, 0.1); color: #fd7e14; text-decoration: none; border: 1px solid rgba(253, 126, 20, 0.2); transition: all 0.2s;">
+          <span style="font-size: 1.5rem;">🔧</span>
+          <div>
+            <strong>Panneau Django</strong>
+            <small style="display: block; color: var(--secondary); margin-top: 0.25rem;">Administration complète</small>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% comment %} <script src="{% static 'js/dashboard-charts.js' %}"></script> {% endcomment %}
+<script>
+(() => {
+  // Dark mode
+  const themeToggle = document.getElementById('themeToggle');
+  const theme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  themeToggle.addEventListener('click', () => {
+    const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+    if(mainChart) mainChart.update();
+    if(statusChart) statusChart.update();
+  });
+
+  const rangeSelect = document.getElementById('adminRange');
+  const autoRefreshSelect = document.getElementById('autoRefresh');
+  let mainChart = null;
+  let statusChart = null;
+  let topCategoriesChart = null;
+  let approvalTimeChart = null;
+  let autoRefreshTimer = null;
+
+  function getTrendArrow(trend) {
+    if (trend === 'up') return '📈 Hausse';
+    if (trend === 'down') return '📉 Baisse';
+    return '➡️ Stable';
+  }
+
+  function getTrendColor(trend) {
+    if (trend === 'up') return '#28a745';
+    if (trend === 'down') return '#dc3545';
+    return '#6c757d';
+  }
+
+  function fetchAndRender(days) {
+    fetch('{% url "articles:admin_dashboard_data" %}?days=' + days)
+      .then(r => r.json())
+      .then(payload => {
+        const labels = payload.dates;
+        const data = (payload.counts || []).map(v => Number(v) || 0);
+
+        // Update KPI indicators
+        document.getElementById('activeUsers').textContent = payload.active_users || '0';
+        document.getElementById('avgSubmissions').textContent = payload.average;
+        document.getElementById('pendingTrend').textContent = getTrendArrow(payload.trend);
+        document.getElementById('pendingTrend').style.color = getTrendColor(payload.trend);
+
+        // main bar chart with animation (use centralized helper)
+        try {
+          mainChart = DashboardCharts.initOrUpdateBarChart('adminChart', 'adminMainChart', labels, data, {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+            animation: { duration: 500 }
+          });
+        } catch (e) {
+          // Fallback to previous behavior when helper is not available
+          const ctx = document.getElementById('adminChart').getContext('2d');
+          if (mainChart) {
+            mainChart.data.labels = labels;
+            mainChart.data.datasets[0].data = data;
+            mainChart.update('active');
+          } else {
+            mainChart = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels,
+                datasets: [{
+                  label: 'Soumissions',
+                  data,
+                  backgroundColor: 'rgba(0, 123, 255, 0.7)',
+                  borderColor: '#007bff',
+                  borderWidth: 2,
+                  borderRadius: 6,
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                animation: { duration: 500 }
+              }
+            });
+          }
+        }
+
+  // status doughnut
+        const statusLabels = Object.keys(payload.status);
+        const statusData = Object.values(payload.status).map(v => Number(v) || 0);
+        // map labels to consistent colors
+        const statusColorMap = {
+          'En attente': '#ffc107',
+          'Pending': '#ffc107',
+          'Approuvé': '#28a745',
+          'Approved': '#28a745',
+          'Rejeté': '#dc3545',
+          'Rejected': '#dc3545'
+        };
+        const statusColors = statusLabels.map(l => statusColorMap[l] || '#6c757d');
+        // Use centralized helper for doughnut charts when available
+        try {
+          statusChart = DashboardCharts.initOrUpdateDoughnut('adminStatusChart', 'adminStatusChartInstance', statusLabels, statusData, {
+            datasets: [{ backgroundColor: statusColors }],
+            responsive: true,
+            maintainAspectRatio: false
+          });
+        } catch (e) {
+          const ctx2 = document.getElementById('adminStatusChart').getContext('2d');
+          if (statusChart) {
+            statusChart.data.labels = statusLabels;
+            statusChart.data.datasets[0].data = statusData;
+            statusChart.data.datasets[0].backgroundColor = statusColors;
+            statusChart.update('active');
+          } else {
+            statusChart = new Chart(ctx2, {
+              type: 'doughnut',
+              data: {
+                labels: statusLabels,
+                datasets: [{
+                  data: statusData,
+                  backgroundColor: statusColors
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: false }
+            });
+          }
+        }
+
+        // total likes KPI
+        if (typeof payload.total_likes !== 'undefined') {
+          document.getElementById('totalLikes').textContent = payload.total_likes;
+        }
+
+        // top liked articles: rendered below as a list; no separate chart to avoid clashing with categories chart
+        // (the list rendering for top_liked_articles is handled further down)
+        
+        // top categories (if provided)
+        if (payload.top_categories) {
+          const catLabels = payload.top_categories.map(c=>c.name);
+          const catData = payload.top_categories.map(c=>c.count);
+          const ctx3 = document.getElementById('adminTopCategoriesChart').getContext('2d');
+          if (topCategoriesChart) {
+            topCategoriesChart.data.labels = catLabels;
+            topCategoriesChart.data.datasets[0].data = catData;
+            topCategoriesChart.update('active');
+          } else {
+            topCategoriesChart = new Chart(ctx3, {
+              type: 'bar',
+              data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: 'rgba(54,162,235,0.8)' }] },
+              options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+          }
+        }
+
+        // approval time (if provided)
+        if (payload.approval_times) {
+          const atLabels = payload.approval_times.dates || [];
+          const atData = payload.approval_times.values || [];
+          const ctx4 = document.getElementById('adminApprovalTimeChart').getContext('2d');
+          if (approvalTimeChart) {
+            approvalTimeChart.data.labels = atLabels;
+            approvalTimeChart.data.datasets[0].data = atData;
+            approvalTimeChart.update('active');
+          } else {
+            approvalTimeChart = new Chart(ctx4, {
+              type: 'line',
+              data: { labels: atLabels, datasets: [{ label: 'Temps (j)', data: atData, borderColor: '#28a745', backgroundColor: 'rgba(40,167,69,0.06)', tension:0.3 }] },
+              options: { responsive: true, maintainAspectRatio: false }
+            });
+          }
+        }
+
+        // recent activity (if provided)
+        const recentContainer = document.getElementById('recentActivity');
+        if (payload.recent_activities && Array.isArray(payload.recent_activities) && payload.recent_activities.length) {
+          recentContainer.innerHTML = '';
+          payload.recent_activities.slice(0,20).forEach((act, idx) => {
+            const row = document.createElement('div');
+            row.style.padding = '.5rem 0.75rem';
+            row.style.borderBottom = '1px solid var(--border)';
+            row.style.borderRadius = '4px';
+            row.style.marginBottom = '0.25rem';
+            row.style.backgroundColor = idx % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent';
+            const dateObj = new Date(act.when);
+            const timeStr = dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = dateObj.toLocaleDateString('fr-FR');
+            row.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                  <strong>${act.actor}</strong> ${act.action}
+                  <br/><span style="color:var(--secondary); font-size: 0.9rem;">« ${act.title} »</span>
+                </div>
+                <span style="color:var(--secondary); font-size: 0.85rem; white-space:nowrap;">
+                  ${dateStr} ${timeStr}
+                </span>
+              </div>
+            `;
+            recentContainer.appendChild(row);
+          });
+        } else {
+          // keep default message
+        }
+
+        // Mettre à jour les sections supplémentaires
+        // Top liked articles
+        const topLikedDiv = document.getElementById('adminTopLikedArticles');
+        if (payload.top_liked_articles && Array.isArray(payload.top_liked_articles) && payload.top_liked_articles.length > 0) {
+          topLikedDiv.innerHTML = '';
+          payload.top_liked_articles.slice(0, 10).forEach(article => {
+            const row = document.createElement('div');
+            row.style.padding = '.6rem 0';
+            row.style.borderBottom = '1px solid var(--border)';
+            row.innerHTML = `
+              <strong>❤️ ${article.title}</strong>
+              <br/><small style="color: var(--secondary);">
+                ${article.likes} likes · 📁 ${article.category} · 📅 ${article.date}
+              </small>
+            `;
+            topLikedDiv.appendChild(row);
+          });
+        }
+
+        // Top users
+        const topUsersDiv = document.getElementById('adminTopUsers');
+        if (payload.top_users && Array.isArray(payload.top_users) && payload.top_users.length > 0) {
+          topUsersDiv.innerHTML = '';
+          payload.top_users.slice(0, 10).forEach((user, idx) => {
+            const row = document.createElement('div');
+            row.style.padding = '.5rem 0.75rem';
+            row.style.borderBottom = '1px solid var(--border)';
+            row.style.borderRadius = '4px';
+            row.style.marginBottom = '0.25rem';
+            row.style.backgroundColor = idx % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent';
+            const badge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const percentApproved = user.submissions > 0 ? Math.round((user.approved / user.submissions) * 100) : 0;
+            row.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <strong>${badge} ${user.username}</strong>
+                  <br/><small style="color: var(--secondary);">
+                    ${user.submissions} soumissions (${percentApproved}% approuvées)
+                  </small>
+                </div>
+                <span style="font-size: 0.9rem; font-weight: bold; color: #0066cc;">${user.approved}✓</span>
+              </div>
+            `;
+            topUsersDiv.appendChild(row);
+          });
+        }
+
+        // Top categories distribution
+        const categoriesDiv = document.getElementById('adminCategoryStats');
+        if (payload.top_categories && Array.isArray(payload.top_categories) && payload.top_categories.length > 0) {
+          categoriesDiv.innerHTML = '';
+          const totalSubs = payload.top_categories.reduce((sum, c) => sum + c.count, 0);
+          payload.top_categories.slice(0, 8).forEach((cat) => {
+            const percent = totalSubs > 0 ? Math.round((cat.count / totalSubs) * 100) : 0;
+            const row = document.createElement('div');
+            row.style.padding = '.5rem 0.75rem';
+            row.style.borderBottom = '1px solid var(--border)';
+            row.style.borderRadius = '4px';
+            row.style.marginBottom = '0.25rem';
+            const colors = ['#0066cc', '#28a745', '#ffc107', '#dc3545', '#6c757d', '#17a2b8', '#e83e8c', '#fd7e14'];
+            const bgColor = colors[(payload.top_categories.indexOf(cat)) % colors.length];
+            row.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
+                  <div style="width: 8px; height: 24px; background-color: ${bgColor}; border-radius: 2px;"></div>
+                  <span><strong>${cat.name}</strong></span>
+                </div>
+                <span style="color: var(--secondary); font-weight: bold;">${cat.count} (${percent}%)</span>
+              </div>
+              <div style="margin-top: 0.35rem; background: var(--border); height: 4px; border-radius: 2px; overflow: hidden;">
+                <div style="background-color: ${bgColor}; height: 100%; width: ${percent}%;"></div>
+              </div>
+            `;
+            categoriesDiv.appendChild(row);
+          });
+        }
+
+        // Update stats fields
+        document.getElementById('adminApprovalRate').textContent = payload.approval_rate || '-';
+        document.getElementById('adminAvgDaily').textContent = payload.average || '-';
+        document.getElementById('adminTopCategory').textContent = (payload.top_categories && payload.top_categories.length > 0) ? payload.top_categories[0].name : '-';
+        document.getElementById('adminPendingStats').textContent = payload.pending_count || '-';
+        document.getElementById('adminThisMonthArticles').textContent = payload.articles_this_month || '-';
+        
+        // Calculate average approval time
+        if (payload.approval_times && payload.approval_times.values) {
+          const validValues = payload.approval_times.values.filter(v => v !== null && v !== undefined);
+          if (validValues.length > 0) {
+            const avgTime = (validValues.reduce((a, b) => a + b, 0) / validValues.length).toFixed(2);
+            document.getElementById('adminAvgApprovalTime').textContent = avgTime;
+          }
+          // also update small chart for articles this month (daily breakdown)
+          try{
+            // compute days from start of month
+            const daysThisMonth = (new Date()).getDate();
+            // fetch fresh data scoped to current month days
+            fetch('{% url "articles:admin_dashboard_data" %}?days=' + daysThisMonth)
+              .then(r => r.json())
+              .then(mpayload => {
+                const labels = mpayload.dates || [];
+                const counts = (mpayload.counts || []).map(v => Number(v) || 0);
+                // keep only the tail matching daysThisMonth
+                const tailLabels = labels.slice(-daysThisMonth);
+                const tailCounts = counts.slice(-daysThisMonth);
+                try{
+                  DashboardCharts.initOrUpdateBarChart('articlesThisMonthChart', 'articlesThisMonthChartInstance', tailLabels, tailCounts, { plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } }, animation:{duration:200} });
+                }catch(e){
+                  const ctx = document.getElementById('articlesThisMonthChart');
+                  if(ctx){
+                    if(window.articlesThisMonthChart){
+                      window.articlesThisMonthChart.data.labels = tailLabels; window.articlesThisMonthChart.data.datasets[0].data = tailCounts; window.articlesThisMonthChart.update();
+                    } else {
+                      window.articlesThisMonthChart = new Chart(ctx.getContext('2d'), { type:'bar', data:{ labels: tailLabels, datasets:[{ data: tailCounts, backgroundColor:'rgba(0,123,255,0.5)' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } } } });
+                    }
+                  }
+                }
+                // update numeric KPI
+                const totalThisMonth = mpayload.articles_this_month || tailCounts.reduce((a,b)=>a+b,0) || 0;
+                const el = document.getElementById('adminThisMonthArticles'); if(el) el.textContent = totalThisMonth;
+              }).catch(()=>{/* ignore month chart errors */});
+          }catch(e){/* ignore */}
+        }
+      })
+      .catch(err => console.error('Erreur dashboard admin:', err));
+  }
+
+  function startAutoRefresh(intervalSec) {
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    if (intervalSec > 0) {
+      autoRefreshTimer = setInterval(() => fetchAndRender(rangeSelect.value), intervalSec * 1000);
+    }
+  }
+
+  // Fonction pour mettre à jour les affichages
+  function updateDashboardInfo() {
+    const periodValue = rangeSelect.value;
+    const refreshValue = parseInt(autoRefreshSelect.value);
+    
+    // Mettre à jour la période
+    const periodTexts = {
+      '7': '7 jours',
+      '30': '30 jours',
+      '90': '90 jours',
+      '180': '180 jours'
+    };
+    document.getElementById('periodDisplay').textContent = periodTexts[periodValue] || periodValue + ' jours';
+    
+    // Mettre à jour l'actualisation
+    const refreshTexts = {
+      '0': 'Désactivée',
+      '30': 'Toutes les 30 secondes',
+      '60': 'Toutes les 1 minute',
+      '300': 'Toutes les 5 minutes'
+    };
+    const refreshDisplay = document.getElementById('refreshDisplay');
+    refreshDisplay.textContent = refreshTexts[refreshValue] || 'Désactivée';
+    refreshDisplay.classList.toggle('active', refreshValue > 0);
+    
+    // Mettre à jour la dernière actualisation
+    updateLastUpdate();
+  }
+
+  function updateLastUpdate() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('fr-FR', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    document.getElementById('lastUpdateDisplay').textContent = 'À ' + timeString;
+  }
+
+  // Initial load
+  // Initialize monthly chart from persisted metrics if present
+  function initMonthlyChartFromPersisted(){
+    try{
+      const raw = document.getElementById('metricMonthlyData');
+      if(!raw) return;
+      // support both array-of-[month,count] and object {month:count}
+      let rawData;
+      try {
+        rawData = JSON.parse(raw.textContent || '[]');
+      } catch(e) {
+        rawData = [];
+      }
+      // normalize to array of [month, count]
+      let entries = [];
+      if (Array.isArray(rawData)) {
+        // array might already be [[month, count], ...]
+        entries = rawData.filter(Boolean).map(i => Array.isArray(i) ? [String(i[0]), Number(i[1] || 0)] : [String(i[0] || ''), Number((i.count || i[1]) || 0)]);
+      } else if (rawData && typeof rawData === 'object') {
+        entries = Object.entries(rawData).map(([k,v]) => [String(k), Number(v || 0)]);
+      }
+      if (!entries || entries.length === 0) return;
+      // Sort by month key ascending (assumes YYYY-MM format) to display time left->right
+      entries.sort((a,b) => (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)));
+      const labels = entries.map(e => e[0]);
+      const data = entries.map(e => Number(e[1] || 0));
+      // Format labels to a friendlier form (e.g., YYYY-MM -> 'Nov 2025')
+      const formattedLabels = labels.map(l => {
+        try{
+          const parts = l.split('-');
+          if(parts.length === 2){
+            const month = Number(parts[1]);
+            const year = parts[0];
+            return new Date(year, month - 1).toLocaleString('fr-FR', { month: 'short', year: 'numeric' });
+          }
+        }catch(e){}
+        return l;
+      });
+      try {
+        DashboardCharts.initOrUpdateBarChart('monthlyArticlesChart', 'monthlyArticlesChartInstance', formattedLabels, data, {
+          plugins:{legend:{display:false}},
+          scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } }
+        });
+      } catch(e) {
+        const ctxM = document.getElementById('monthlyArticlesChart');
+        if(!ctxM) return;
+        if(window.monthlyChart){
+          window.monthlyChart.data.labels = formattedLabels; window.monthlyChart.data.datasets[0].data = data; window.monthlyChart.update();
+        } else {
+          window.monthlyChart = new Chart(ctxM.getContext('2d'), {
+            type: 'bar',
+            data: { labels: formattedLabels, datasets: [{ label: 'Articles/mois', data, backgroundColor: 'rgba(0,123,255,0.6)', borderRadius:6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}} }
+          });
+        }
+      }
+    }catch(e){ console.error('initMonthlyChart error', e); }
+  }
+  // Fetch persisted metrics endpoint and update UI
+  function fetchPersistedMetrics() {
+    fetch('{% url "articles:admin_dashboard_metrics" %}')
+      .then(r => r.json())
+      .then(obj => {
+        if (!obj || obj.status !== 'ok' || !obj.metrics) return;
+        const metrics = obj.metrics;
+        // update monthly data script
+        const el = document.getElementById('metricMonthlyData');
+        if (el) {
+          // metrics.monthly_articles may be object or array
+          el.textContent = JSON.stringify(metrics.monthly_articles || {});
+        }
+        // re-init chart from persisted
+        try { initMonthlyChartFromPersisted(); } catch (e) { console.warn('reinit monthly chart', e); }
+
+        // avg approval days
+        if (typeof metrics.avg_approval_days !== 'undefined' && metrics.avg_approval_days !== null) {
+          const avgEl = document.getElementById('adminAvgApprovalTime'); if (avgEl) avgEl.textContent = metrics.avg_approval_days;
+        }
+        // submissions summary
+        if (metrics.submissions_summary) {
+          const s = metrics.submissions_summary;
+          const pendingEl = document.getElementById('adminPendingStats'); if (pendingEl) pendingEl.textContent = (s.pending != null ? s.pending : pendingEl.textContent);
+          const approvedEl = document.getElementById('approvedCount'); if (approvedEl && s.approved != null) approvedEl.textContent = s.approved;
+          const rejectedEl = document.getElementById('rejectedCount'); if (rejectedEl && s.rejected != null) rejectedEl.textContent = s.rejected;
+        }
+
+        // update persisted monthly table if present
+        try {
+          const tbl = document.querySelector('#monthlyArticlesChart').closest('div').querySelector('table tbody');
+          if (tbl && obj.metrics.monthly_articles) {
+            // clear
+            tbl.innerHTML = '';
+            const items = Object.entries(obj.metrics.monthly_articles);
+            // sort desc by month
+            items.sort((a,b)=> a[0] < b[0] ? 1 : -1);
+            items.forEach(([month, count]) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `<td style="padding:.25rem .5rem">${month}</td><td style="padding:.25rem .5rem; text-align:right">${count}</td>`;
+              tbl.appendChild(tr);
+            });
+          }
+        } catch(e) { /* ignore table update errors */ }
+        // update metrics last-updated display and optionally show a small toast
+        try {
+          const now = new Date();
+          const timeString = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const mEl = document.getElementById('metricsLastUpdateDisplay'); if (mEl) mEl.textContent = 'À ' + timeString;
+          if (pollSuccessCheckbox && pollSuccessCheckbox.checked) {
+            showToast('Métriques persistées mises à jour', 'success', 1800);
+          }
+        } catch(e) { /* ignore */ }
+      })
+      .catch(e => { console.warn('fetchPersistedMetrics error', e); });
+  }
+
+  // Toast helper
+  function showToast(message, type='info', timeout=4000){
+    try{
+      const container = document.getElementById('toastContainer');
+      if(!container) return;
+      const t = document.createElement('div');
+      t.className = 'toast ' + (type==='success' ? 'toast-success' : (type==='error' ? 'toast-error' : 'toast-info'));
+      t.textContent = message;
+      container.appendChild(t);
+      setTimeout(()=>{ t.style.opacity = '0'; try{ t.remove(); }catch(e){} }, timeout);
+    }catch(e){/* ignore */}
+  }
+
+  // Start polling persisted metrics every 15s (near real-time)
+  let persistedMetricsPoller = null;
+  // poller control state
+  let normalPollInterval = null; // seconds
+  const burstIntervalSec = 15; // when burst mode active
+  const burstDurationSec = 60; // keep burst mode for this many seconds after a recalculation
+  let burstTimeoutHandle = null;
+  const pollSuccessCheckbox = document.getElementById('pollSuccessToast');
+  function startPersistedMetricsPoller(intervalSec) {
+    if (persistedMetricsPoller) clearInterval(persistedMetricsPoller);
+    if (intervalSec > 0) persistedMetricsPoller = setInterval(fetchPersistedMetrics, intervalSec * 1000);
+  }
+  // start poller using UI select value (fallback to 15s)
+  const pollSelect = document.getElementById('metricsPollInterval');
+  const initialPoll = pollSelect ? Number(pollSelect.value) : 15;
+  normalPollInterval = initialPoll;
+  startPersistedMetricsPoller(initialPoll);
+  if (pollSelect) {
+    pollSelect.addEventListener('change', (e)=>{
+      const val = Number(e.target.value || 0);
+      normalPollInterval = val;
+      // if we're currently in burst mode, do not immediately override unless val === 0
+      if (!burstTimeoutHandle) startPersistedMetricsPoller(val);
+      showToast(val > 0 ? `Métriques: actualisation toutes les ${val}s` : 'Métriques: actualisation désactivée', 'info', 3000);
+    });
+  }
+
+  fetchAndRender(rangeSelect.value || 30);
+  initMonthlyChartFromPersisted();
+  // Seed KPI values from server-rendered DOM so cards show immediately
+  (function seedInitialKPIs(){
+    try{
+      const mappings = [
+        ['pendingCount','{{ total_pending }}'],
+        ['approvedCount','{{ total_approved }}'],
+        ['rejectedCount','{{ total_rejected }}'],
+        ['articlesCount','{{ total_articles }}'],
+        ['totalLikes','{{ total_likes|default:"0" }}'],
+      ];
+      mappings.forEach(([id, tpl])=>{
+        const el = document.getElementById(id);
+        if(el && el.textContent.trim() === '') el.textContent = tpl;
+      });
+    }catch(e){ console.warn('seedInitialKPIs', e); }
+  })();
+
+  // Initialize approval time chart from persisted avg if available
+  function initApprovalChartFromPersisted(){
+    try{
+      const raw = document.getElementById('metricMonthlyData');
+      const avgVal = {{ metric_avg_approval_days|default:'null' }};
+      const ctx = document.getElementById('adminApprovalTimeChart');
+      if(!ctx) return;
+      // If we have an avg approval days persisted, show a single-point line to indicate baseline
+      if(avgVal !== null){
+        const labels = ['moy. approb.'];
+        const data = [avgVal];
+        try{
+          DashboardCharts.initOrUpdateLineChart('adminApprovalTimeChart', 'adminApprovalTimeChartInstance', labels, data, { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} });
+        }catch(e){
+          if(window.approvalTimeChart){
+            window.approvalTimeChart.data.labels = labels; window.approvalTimeChart.data.datasets[0].data = data; window.approvalTimeChart.update();
+          } else {
+            window.approvalTimeChart = new Chart(ctx.getContext('2d'), {
+              type: 'line',
+              data: { labels, datasets: [{ label: 'Temps moyen (jours)', data, borderColor: '#28a745', backgroundColor: 'rgba(40,167,69,0.06)', tension:0.3 }] },
+              options: { responsive: true, maintainAspectRatio: false }
+            });
+          }
+        }
+      }
+    }catch(err){ console.warn('initApprovalChartFromPersisted', err); }
+  }
+  initApprovalChartFromPersisted();
+  updateDashboardInfo();
+
+  // Event listeners
+  rangeSelect.addEventListener('change', () => {
+    fetchAndRender(rangeSelect.value);
+    startAutoRefresh(parseInt(autoRefreshSelect.value));
+    updateDashboardInfo();
+  });
+
+  autoRefreshSelect.addEventListener('change', () => {
+    startAutoRefresh(parseInt(autoRefreshSelect.value));
+    updateDashboardInfo();
+  });
+
+  // Refresh persisted metrics from server (admin action)
+  const refreshBtn = document.getElementById('refreshMetricsBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const original = refreshBtn.textContent;
+      const spinner = document.getElementById('refreshSpinner');
+      if (spinner) { spinner.style.display = 'inline-block'; spinner.setAttribute('aria-hidden','false'); }
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '🔄 En cours...';
+      fetch('{% url "articles:admin_dashboard_refresh" %}')
+        .then(r => r.json())
+        .then(j => {
+          if (j && j.status === 'queued') {
+                showToast('Tâche en file d\'attente (rafraîchissement en cours)', 'info');
+                // still fetch persisted metrics when available
+                // temporarily switch to burst poll mode (more frequent polls) to pick up updates quickly
+                try {
+                  if (burstTimeoutHandle) { clearTimeout(burstTimeoutHandle); burstTimeoutHandle = null; }
+                  startPersistedMetricsPoller(burstIntervalSec);
+                  burstTimeoutHandle = setTimeout(()=>{ startPersistedMetricsPoller(normalPollInterval); burstTimeoutHandle = null; }, burstDurationSec * 1000);
+                } catch(e) { /* ignore */ }
+                fetch('{% url "articles:admin_dashboard_metrics" %}').then(r=>r.json()).then(obj=>{ if(obj && obj.status === 'ok'){ const el=document.getElementById('metricMonthlyData'); if(el) el.textContent = JSON.stringify(obj.metrics.monthly_articles||{}); try{ initMonthlyChartFromPersisted(); }catch(e){} showToast('Métriques en file d\'attente', 'info', 2500); } }).catch(()=>{});
+          } else if (j && j.status === 'ok') {
+                showToast('Recalcul démarré avec succès', 'success');
+                // after a successful recalculation trigger, temporarily increase poll frequency
+                try {
+                  if (burstTimeoutHandle) { clearTimeout(burstTimeoutHandle); burstTimeoutHandle = null; }
+                  startPersistedMetricsPoller(burstIntervalSec);
+                  burstTimeoutHandle = setTimeout(()=>{ startPersistedMetricsPoller(normalPollInterval); burstTimeoutHandle = null; }, burstDurationSec * 1000);
+                } catch(e) { /* ignore */ }
+            // refetch dashboard data and re-init charts
+            fetchAndRender(rangeSelect.value);
+            // request the dedicated metrics endpoint and reinit monthly chart from returned persisted metrics
+            fetch('{% url "articles:admin_dashboard_metrics" %}')
+              .then(r => r.json())
+              .then(obj => {
+                    if(obj && obj.status === 'ok' && obj.metrics){
+                      // update persisted metrics quickly
+                      const parsed = obj.metrics.monthly_articles || {};
+                      const el = document.getElementById('metricMonthlyData');
+                      if(el){ el.textContent = JSON.stringify(parsed); }
+                      try{ initMonthlyChartFromPersisted(); }catch(e){console.warn('initMonthly after refresh', e);} 
+                      showToast('Métriques recalculées et persistées', 'success');
+                }
+              })
+              .catch(err => console.warn('Could not fetch persisted metrics', err));
+          } else {
+                showToast('Erreur lors du recalcul des métriques', 'error');
+          }
+        })
+            .catch(err => { console.error('Refresh metrics failed', err); showToast('Erreur lors du recalcul des métriques', 'error'); })
+            .finally(() => { refreshBtn.disabled = false; refreshBtn.textContent = original; if (spinner) { spinner.style.display = 'none'; spinner.setAttribute('aria-hidden','true'); } });
+    });
+  }
+})();
+</script>
+{% endblock %}
+{% endblock %}

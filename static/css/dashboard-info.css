@@ -1,0 +1,111 @@
+/* ============================================
+   Dashboard Info Bar - Affichage Période et Actualisation
+   ============================================ */
+
+.dashboard-info-bar {
+  display: flex;
+  gap: 2rem;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, rgba(0, 102, 204, 0.08) 0%, rgba(255, 153, 0, 0.08) 100%);
+  border: 2px solid var(--color-primary-blue);
+  border-radius: 0.75rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.1);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 0.5rem;
+  border-left: 4px solid var(--color-primary-blue);
+}
+
+.info-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-primary-blue);
+  background: linear-gradient(135deg, var(--color-primary-blue) 0%, var(--color-accent-orange) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding: 0 0.5rem;
+}
+
+.info-value.active {
+  color: var(--color-accent-orange);
+  -webkit-text-fill-color: var(--color-accent-orange);
+}
+
+/* Responsive - Stack on mobile */
+@media (max-width: 768px) {
+  .dashboard-info-bar {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .info-item {
+    flex: 1;
+    padding: 0.75rem;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+  }
+
+  .info-value {
+    font-size: 0.95rem;
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .dashboard-info-bar {
+    background: linear-gradient(135deg, rgba(0, 102, 204, 0.15) 0%, rgba(255, 153, 0, 0.1) 100%);
+    border-color: var(--color-primary-blue);
+  }
+
+  .info-item {
+    background: rgba(255, 255, 255, 0.08);
+    border-left-color: var(--color-accent-orange);
+  }
+
+  .info-label {
+    color: #E6E6E6;
+  }
+
+  .info-value {
+    color: var(--color-primary-blue-light);
+  }
+
+  .info-value.active {
+    color: var(--color-accent-orange-light);
+    -webkit-text-fill-color: var(--color-accent-orange-light);
+  }
+}
+
+/* Animation pour la mise à jour */
+@keyframes updatePulse {
+  0% {
+    background-color: rgba(255, 153, 0, 0.3);
+  }
+  100% {
+    background-color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.info-value.updating {
+  animation: updatePulse 0.5s ease-out;
+}

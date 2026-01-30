@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width:900px;margin:2rem auto;">
+  <a href="{% url 'articles:admin_pending' %}" class="btn btn-secondary">&larr; Retour aux soumissions</a>
+
+  <style>
+    .preview-wrapper { margin-top: 1rem; display: grid; gap: 1rem; }
+    .preview-title { margin: 0 0 0.5rem 0; font-size: 1.6rem; }
+    .preview-meta { color: #666; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .preview-image { margin: 1rem 0; text-align: center; }
+    .preview-image img { max-width: 100%; height: auto; border-radius: 6px; }
+    .preview-content { white-space: pre-line; line-height: 1.6; color: #333; }
+    .preview-actions { display:flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+    .preview-actions form, .preview-actions a { margin: 0; }
+    .preview-actions .btn { padding: 0.6rem 1rem; border-radius: 6px; font-weight: 600; }
+    .btn-success { background: #28a745; color: #fff; border: none; }
+    .btn-danger { background: #dc3545; color: #fff; border: none; }
+    .btn-secondary { background: #6c757d; color: #fff; border: none; }
+
+    @media (max-width: 767px) {
+      .preview-actions { flex-direction: column; }
+      .preview-actions .btn { width: 100%; }
+    }
+  </style>
+
+  <div class="preview-wrapper">
+    <div>
+      <h1 class="preview-title">{{ submission.title }}</h1>
+      <p class="preview-meta">
+        Soumis par <strong>{{ submission.user.get_full_name|default:submission.user.username }}</strong>
+        {% if submission.category %}• Catégorie: <strong>{{ submission.category.name }}</strong>{% endif %}
+        le {{ submission.created_at|date:"d/m/Y H:i" }}
+      </p>
+    </div>
+
+    {% if submission.image %}
+      <div class="preview-image">
+        <img src="{{ submission.image.url }}" alt="{{ submission.title }}">
+      </div>
+    {% endif %}
+
+    <div class="preview-content">
+      {{ submission.description }}
+    </div>
+
+    <div class="preview-actions">
+      <form method="post" action="{% url 'articles:admin_approve' submission.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">✅ Approuver</button>
+      </form>
+
+      <form method="post" action="{% url 'articles:admin_reject' submission.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">❌ Rejeter</button>
+      </form>
+
+      <a href="{% url 'articles:admin_pending' %}" class="btn btn-secondary">Annuler</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load static %}
+<nav class="nav-links" role="navigation" style="scale: 0.8;transform:translateX(-4rem);margin:0;padding-left: 0%;"aria-label="Main navigation">
+	<ul role="menubar" class="nav-list" style="display:flex;gap:0.25rem;align-items:center;margin:0 0  0rem -0rem;padding: 0rem;list-style:none;">
+		{% comment %} <li role="none"><a role="menuitem" href="/" class="nav-link{% if request.path == '/' %} active{% endif %}">Accueil </a></li> {% endcomment %}
+		<li role="none"><a role="menuitem" href="/about" class="nav-link{% if request.path == '/about' %} active{% endif %}">About</a></li>
+		<li role="none"><a role="menuitem" href="/donation" class="nav-link{% if request.path == '/donation' %} active{% endif %}">Dons</a></li>
+
+		<li role="none"><a role="menuitem" href="{% url 'articles:article_list' %}" class="nav-link{% if '/articles' in request.path %} active{% endif %}">Articles</a></li>
+
+
+	</ul>
+</nav>

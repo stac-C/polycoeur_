@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    .profile-update-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .profile-update-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .profile-update-header h1 {
+        font-size: 2rem;
+        color: #0066CC;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .btn-back {
+        padding: 0.7rem 1.5rem;
+        background: white;
+        border: 2px solid #0066CC;
+        color: #0066CC;
+        text-decoration: none;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-back:hover {
+        background: #0066CC;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .profile-update-form {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .form-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+    }
+
+    .form-section h2 {
+        font-size: 1.3rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+        font-weight: 700;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(0, 102, 204, 0.1);
+    }
+
+    .form-fields {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .form-fields p {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin: 0;
+    }
+
+    .form-fields label {
+        font-weight: 600;
+        color: #333;
+        font-size: 0.95rem;
+    }
+
+    .form-fields input[type="text"],
+    .form-fields input[type="email"],
+    .form-fields input[type="password"],
+    .form-fields input[type="date"],
+    .form-fields input[type="tel"],
+    .form-fields textarea,
+    .form-fields select {
+        padding: 0.75rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.6rem;
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-fields input[type="text"]:focus,
+    .form-fields input[type="email"]:focus,
+    .form-fields input[type="password"]:focus,
+    .form-fields input[type="date"]:focus,
+    .form-fields input[type="tel"]:focus,
+    .form-fields textarea:focus,
+    .form-fields select:focus {
+        outline: none;
+        border-color: #0066CC;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .form-fields input[type="file"] {
+        padding: 0.75rem;
+        border: 2px dashed #0066CC;
+        border-radius: 0.6rem;
+        cursor: pointer;
+    }
+
+    .form-fields textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-fields ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        color: #c33;
+        font-size: 0.85rem;
+    }
+
+    .form-fields ul li {
+        margin-bottom: 0.3rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .btn-submit {
+        padding: 0.9rem 2rem;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border: none;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 102, 204, 0.3);
+    }
+
+    .btn-cancel {
+        padding: 0.9rem 2rem;
+        background: white;
+        color: #666;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-cancel:hover {
+        border-color: #999;
+        background: #f9f9f9;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .profile-update-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-back {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .profile-update-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+        }
+
+        .form-fields p {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-update-container">
+    <div class="profile-update-header">
+        <h1>✏️ Modifier Mon Profil</h1>
+        <a href="{% url 'accounts:profile' %}" class="btn-back">← Retour au profil</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="profile-update-form">
+        {% csrf_token %}
+        
+        <div class="form-section">
+            <h2>📋 Informations de base</h2>
+            <div class="form-fields">
+                {{ user_form.as_p }}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>👤 Profil</h2>
+            <div class="form-fields">
+                {{ profile_form.as_p }}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>📍 Coordonnées</h2>
+            <div class="form-fields">
+                {{ contact_form.as_p }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">✅ Enregistrer les modifications</button>
+            <a href="{% url 'accounts:profile' %}" class="btn-cancel">❌ Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

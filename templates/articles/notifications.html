@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width:800px;margin:2rem auto;">
+    <div class="notifications-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2>Mes notifications</h2>
+        {% if notifications|length > 0 %}
+        <form method="post" action="{% url 'articles:mark_all_notifications_read' %}" class="mark-all-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Tout marquer comme lu</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="notifications-list">
+        {% for notification in notifications %}
+       <div class="notification-item {% if not notification.read %}unread{% endif %}" 
+           style="padding:1rem;margin-bottom:1rem;border-radius:4px;border:1px solid #ddd;">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+                <div>
+                    <h4 style="margin:0;">{{ notification.get_type_display }}</h4>
+                    <p style="margin:0.5rem 0;">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|date:"d/m/Y H:i" }}</small>
+                </div>
+                {% if not notification.read %}
+                <form method="post" action="{% url 'articles:mark_notification_read' notification.pk %}" class="mark-read-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Marquer comme lu</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p>Aucune notification.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gérer les formulaires de marquage comme lu
+    document.querySelectorAll('.mark-read-form, .mark-all-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% if user.is_authenticated %}
+  {% comment %} <div class="user-profile"> {% endcomment %}
+    <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }} profile" class="nav-avatar">
+    <div class="user-menu" role="navigation" aria-label="User menu">
+      <span class="user-name" style="color: aliceblue;font-weight: 600;text-transform: capitalize;">{{ user.username }}</span>
+      <a href="{% url 'accounts:profile' %}">Profil</a>
+      {% if user.is_staff %}
+        <a href="{% url 'articles:admin_dashboard' %}">Dashboard</a>
+        <a href="{% url 'articles:admin_pending' %}">Soumissions en attente 
+            {% if pending_submissions_count and pending_submissions_count > 0 %}
+              <span class="badge" style="margin-left:.04rem;height: 17px; background-color: orange; padding: 0 0.2rem; border-radius: 1rem; color: #fff; font-size: .95rem;;"><sup>{{ pending_submissions_count }}</sup></span>
+            {% endif %}
+        </a>
+
+      {% else %}
+      
+        <a href="{% url 'articles:user_dashboard' %}">Dashboard</a>
+        {# notifications kept only for non-staff users #}
+        <span class="nav-notifications">
+          <a href="{% url 'articles:notifications' %}" id="navNotificationsBtn" class="notification-link" title="Notifications" aria-haspopup="true" aria-expanded="false">
+            <span class="notif-icon" aria-hidden="true">🔔</span>
+            {% if unread_notifications_count > 0 %}
+              <span class="badge-notification">{{ unread_notifications_count }}</span>
+            {% else %}
+              <span class="badge-notification" style="display:none"></span>
+            {% endif %}
+          </a>
+        </span>
+        <a href="{% url 'articles:submit_article' %}">Partager</a>
+        <a href="{% url 'articles:submission_list' %}">Historique</a>
+      {% endif %}
+      <a href="{% url 'accounts:logout' %}">Se déconnecter</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    </div>
+  {% comment %} </div> {% endcomment %}
+{% else %}
+  <div class="guest-links">
+    <a href="{% url 'login' %}" class="btn-login" aria-label="Se connecter" title="Se connecter">
+      <svg class="login-icon" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M10 17l5-5-5-5v10zM4 19h2V5H4v14z"/></svg>
+      Se connecter 
+    </a>
+    <a href="{% url 'accounts:signup' %}" class="btn-signup">Créer un compte</a>
+  </div>
+{% endif %}

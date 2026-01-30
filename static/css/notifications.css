@@ -1,0 +1,36 @@
+.notification-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.badge-notification {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 50%;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    min-width: 1rem;
+    text-align: center;
+}
+
+.notification-item {
+    transition: background-color 0.3s;
+}
+
+.notification-item.unread {
+    border-left: 4px solid #007bff;
+}
+
+/* background pour les notifications non lues */
+.notification-item.unread {
+    background-color: #f8f9fa;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+}

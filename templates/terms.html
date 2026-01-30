@@ -1,0 +1,432 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .page-container {
+        max-width: 1100px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        margin: 0 0 1rem 0;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        font-size: 1rem;
+        color: #666;
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .toc-section {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+        padding: 2rem;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(0, 102, 204, 0.1);
+        margin-bottom: 3rem;
+    }
+
+    .toc-section h2 {
+        font-size: 1.3rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+    }
+
+    .toc-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .toc-list li {
+        margin-bottom: 0;
+    }
+
+    .toc-list li a {
+        color: #0066CC;
+        text-decoration: none;
+        transition: color 0.3s ease;
+        font-weight: 500;
+    }
+
+    .toc-list li a:hover {
+        color: #FF9900;
+    }
+
+    .content-section {
+        background: white;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border-radius: 1.5rem;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .content-section h2 {
+        font-size: 1.8rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #0066CC;
+    }
+
+    .content-section h3 {
+        font-size: 1.3rem;
+        color: #333;
+        margin: 1.5rem 0 0.75rem 0;
+    }
+
+    .content-section h3:first-of-type {
+        margin-top: 0;
+    }
+
+    .content-section p {
+        color: #555;
+        line-height: 1.8;
+        margin: 0 0 1rem 0;
+    }
+
+    .content-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .content-section ul {
+        color: #555;
+        line-height: 1.8;
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }
+
+    .content-section li {
+        margin-bottom: 0.5rem;
+    }
+
+    .highlight-box {
+        background: linear-gradient(135deg, rgba(255, 153, 0, 0.1) 0%, rgba(0, 102, 204, 0.1) 100%);
+        padding: 1.5rem;
+        border-left: 4px solid #FF9900;
+        border-radius: 0.5rem;
+        margin: 1.5rem 0;
+    }
+
+    .highlight-box strong {
+        color: #0066CC;
+    }
+
+    .acceptance-box {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+        padding: 2rem;
+        border-radius: 1.5rem;
+        border: 2px solid #0066CC;
+        margin: 2rem 0;
+        text-align: center;
+    }
+
+    .acceptance-box h3 {
+        color: #0066CC;
+        margin: 0 0 1rem 0;
+    }
+
+    .acceptance-box p {
+        margin: 0;
+        color: #666;
+    }
+
+    .last-updated {
+        text-align: center;
+        color: #999;
+        font-size: 0.9rem;
+        margin-top: 3rem;
+        padding: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .page-container {
+            margin: 2rem auto;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .content-section {
+            padding: 1.5rem;
+        }
+
+        .content-section h2 {
+            font-size: 1.4rem;
+        }
+
+        .content-section h3 {
+            font-size: 1.1rem;
+        }
+
+        .toc-section {
+            padding: 1.5rem;
+        }
+
+        .toc-list {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .page-header p {
+            font-size: 0.95rem;
+        }
+
+        .content-section {
+            padding: 1.25rem;
+        }
+
+        .content-section h2 {
+            font-size: 1.3rem;
+        }
+
+        .content-section h3 {
+            font-size: 1rem;
+        }
+
+        .toc-section {
+            padding: 1.25rem;
+        }
+
+        .acceptance-box {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>⚖️ Conditions d'Utilisation</h1>
+        <p>Veuillez lire attentivement ces conditions avant d'utiliser notre plateforme. En accédant à PolyCoeur, vous acceptez ces termes.</p>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="toc-section">
+        <h2>📋 Table des Matières</h2>
+        <ul class="toc-list">
+            <li><a href="#acceptance">Acceptation des Conditions</a></li>
+            <li><a href="#use">Utilisation Autorisée</a></li>
+            <li><a href="#content">Contenu Utilisateur</a></li>
+            <li><a href="#intellectual">Droits d'Auteur</a></li>
+            <li><a href="#limitation">Limitation de Responsabilité</a></li>
+            <li><a href="#modification">Modifications des Conditions</a></li>
+            <li><a href="#termination">Résiliation du Compte</a></li>
+            <li><a href="#dispute">Résolution des Litiges</a></li>
+        </ul>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content-section" id="acceptance">
+        <h2>✅ Acceptation des Conditions</h2>
+        
+        <p>
+            En accédant et en utilisant PolyCoeur, vous reconnaissez que vous avez lu, compris et acceptez d'être lié par ces conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.
+        </p>
+
+        <h3>Eligibilité</h3>
+        <p>
+            Pour utiliser PolyCoeur, vous devez être un étudiant ou un affilié de Polytechnique. Vous garantissez que toutes les informations que vous fournissez lors de l'inscription sont exactes et complètes.
+        </p>
+
+        <div class="acceptance-box">
+            <h3>💡 Important</h3>
+            <p>L'utilisation de PolyCoeur implique l'acceptation complète de ces conditions. Nous nous réservons le droit de modifier ces conditions à tout moment.</p>
+        </div>
+    </div>
+
+    <div class="content-section" id="use">
+        <h2>🎯 Utilisation Autorisée</h2>
+        
+        <h3>Comportement Acceptable</h3>
+        <p>
+            Vous vous engagez à utiliser PolyCoeur uniquement à des fins légales et conformément à ces conditions. Vous ne devez pas :
+        </p>
+        <ul>
+            <li>Harasser, menacer ou intimider d'autres utilisateurs</li>
+            <li>Publier du contenu violent, haineux ou discriminatoire</li>
+            <li>Tenter d'accéder à des données sans autorisation</li>
+            <li>Utiliser des bots ou des scripts de scraping</li>
+            <li>Partager des informations confidentielles d'autres utilisateurs</li>
+            <li>Utiliser la plateforme à des fins commerciales non autorisées</li>
+        </ul>
+
+        <h3>Violations</h3>
+        <p>
+            PolyCoeur se réserve le droit de suspendre ou de terminer votre compte immédiatement en cas de violation de ces conditions. Nous coopérerons avec les autorités compétentes si nécessaire.
+        </p>
+
+        <div class="highlight-box">
+            <strong>Avertissement :</strong> Les violations graves peuvent entraîner une suspension permanente et une signalement aux autorités compétentes.
+        </div>
+    </div>
+
+    <div class="content-section" id="content">
+        <h2>📝 Contenu Utilisateur</h2>
+        
+        <h3>Votre Contenu</h3>
+        <p>
+            Vous conservez tous les droits sur le contenu que vous publiez sur PolyCoeur. Cependant, en publiant du contenu, vous accordez à PolyCoeur le droit de l'utiliser, de le reproduire et de le distribuer sur notre plateforme.
+        </p>
+
+        <h3>Responsabilité</h3>
+        <p>
+            Vous êtes entièrement responsable du contenu que vous publiez. Vous garantissez que :
+        </p>
+        <ul>
+            <li>Le contenu n'infringe pas les droits d'autrui</li>
+            <li>Le contenu est exact et ne trompe personne</li>
+            <li>Le contenu ne viole pas les lois en vigueur</li>
+        </ul>
+
+        <h3>Suppression de Contenu</h3>
+        <p>
+            PolyCoeur peut supprimer tout contenu qui viole ces conditions sans préavis. Vous pouvez demander la suppression de votre contenu à tout moment en nous contactant.
+        </p>
+    </div>
+
+    <div class="content-section" id="intellectual">
+        <h2>©️ Propriété Intellectuelle</h2>
+        
+        <h3>Droits de PolyCoeur</h3>
+        <p>
+            Tous les éléments de PolyCoeur, y compris le logo, la conception, le code et le contenu original, sont la propriété de PolyCoeur ou de ses concédants de licence. Vous n'avez pas le droit de reproduire, modifier ou distribuer ce contenu sans permission.
+        </p>
+
+        <h3>Utilisation Limitée</h3>
+        <p>
+            Vous êtes autorisé à utiliser PolyCoeur à titre personnel et non commercial. Toute utilisation commerciale sans permission explicite est interdite.
+        </p>
+
+        <div class="highlight-box">
+            <strong>Copyright :</strong> © 2024-2026 PolyCoeur. Tous droits réservés.
+        </div>
+    </div>
+
+    <div class="content-section" id="limitation">
+        <h2>⚠️ Limitation de Responsabilité</h2>
+        
+        <h3>Services "Tels Quels"</h3>
+        <p>
+            PolyCoeur est fourni "tel quel" sans garantie d'aucune sorte. Nous ne garantissons pas que notre plateforme sera sans erreur, ininterrompue ou sûre.
+        </p>
+
+        <h3>Limitation de Dommages</h3>
+        <p>
+            Dans la mesure maximale permise par la loi, PolyCoeur ne sera pas responsable des dommages indirects, accessoires, spéciaux ou consécutifs résultant de votre utilisation ou incapacité à utiliser la plateforme.
+        </p>
+
+        <h3>Votre Responsabilité</h3>
+        <p>
+            Vous acceptez que votre utilisation de PolyCoeur se fasse à vos propres risques. PolyCoeur ne sera pas responsable de :
+        </p>
+        <ul>
+            <li>Les interactions entre utilisateurs</li>
+            <li>La perte de données ou d'informations</li>
+            <li>Les interruptions de service</li>
+            <li>Les dommages causés par des virus ou logiciels malveillants</li>
+        </ul>
+    </div>
+
+    <div class="content-section" id="modification">
+        <h2>🔄 Modifications des Conditions</h2>
+        
+        <p>
+            PolyCoeur se réserve le droit de modifier ces conditions à tout moment. Les modifications entrent en vigueur immédiatement après leur publication. En continuant à utiliser la plateforme, vous acceptez les conditions modifiées.
+        </p>
+
+        <p>
+            Nous vous recommandons de consulter régulièrement cette page pour rester informé des modifications.
+        </p>
+
+        <div class="highlight-box">
+            <strong>Notification :</strong> Les modifications majeures vous seront notifiées par email.
+        </div>
+    </div>
+
+    <div class="content-section" id="termination">
+        <h2>🚪 Résiliation du Compte</h2>
+        
+        <h3>Par l'Utilisateur</h3>
+        <p>
+            Vous pouvez demander la résiliation de votre compte à tout moment en nous contactant. Nous procéderons à la suppression de vos données selon notre politique de confidentialité.
+        </p>
+
+        <h3>Par PolyCoeur</h3>
+        <p>
+            PolyCoeur peut résilier votre compte immédiatement sans préavis si vous violez ces conditions ou si vous engagez un comportement abusif ou illégal.
+        </p>
+
+        <h3>Conséquences</h3>
+        <p>
+            Après la résiliation, vous n'avez plus accès à votre compte. Certaines dispositions de ces conditions continueront à s'appliquer après la résiliation.
+        </p>
+    </div>
+
+    <div class="content-section" id="dispute">
+        <h2>⚖️ Résolution des Litiges</h2>
+        
+        <h3>Loi Applicable</h3>
+        <p>
+            Ces conditions sont régies par la loi française. Tout litige découlant de ces conditions ou de l'utilisation de PolyCoeur sera soumis aux tribunaux français.
+        </p>
+
+        <h3>Résolution à l'Amiable</h3>
+        <p>
+            Avant d'intenter une action en justice, nous vous encourageons à nous contacter pour résoudre le différend à l'amiable.
+        </p>
+
+        <div class="acceptance-box">
+            <h3>📧 Contact pour Litiges</h3>
+            <p>legal@polycoeur.fr | +33 1 23 45 67 89</p>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <h2>📞 Questions ou Préoccupations ?</h2>
+        
+        <p>
+            Si vous avez des questions concernant ces conditions d'utilisation, veuillez nous contacter :
+        </p>
+        
+        <ul>
+            <li><strong>Email :</strong> support@polycoeur.fr</li>
+            <li><strong>Adresse :</strong> Polytechnique, 91128 Palaiseau Cedex, France</li>
+            <li><strong>Délai de réponse :</strong> 48 heures</li>
+        </ul>
+    </div>
+
+    <!-- Last Updated -->
+    <div class="last-updated">
+        Dernière mise à jour : 28 janvier 2026 | <a href="#" style="color: #0066CC; text-decoration: none;">Voir les modifications</a>
+    </div>
+</div>
+{% endblock %}

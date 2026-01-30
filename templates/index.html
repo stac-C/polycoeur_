@@ -1,0 +1,1060 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    .homepage {
+        background: white;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        color: white;
+        padding: 6rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .hero-section h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin: 0 0 1.5rem 0;
+        letter-spacing: -2px;
+        line-height: 1.2;
+    }
+
+    .hero-section p {
+        font-size: 1.3rem;
+        margin: 0 0 2.5rem 0;
+        opacity: 0.95;
+        line-height: 1.6;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .btn-primary-hero {
+        padding: 1rem 2.5rem;
+        background: white;
+        color: #0066CC;
+        border: none;
+        border-radius: 0.8rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary-hero {
+        padding: 1rem 2.5rem;
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+        border-radius: 0.8rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-secondary-hero:hover {
+        background: white;
+        color: #0066CC;
+        transform: translateY(-3px);
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+    }
+
+    .section-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 3.5rem;
+    }
+
+    .section-header h2 {
+        font-size: 2.5rem;
+        color: #0066CC;
+        margin: 0 0 1rem 0;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .section-header p {
+        font-size: 1.1rem;
+        color: #666;
+        margin: 0;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        border-color: #0066CC;
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-card h3 {
+        font-size: 1.4rem;
+        color: #0066CC;
+        margin: 0 0 1rem 0;
+        font-weight: 700;
+    }
+
+    .feature-card p {
+        color: #666;
+        font-size: 1rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Latest Articles Section */
+    .articles-section {
+        padding: 5rem 2rem;
+        background: white;
+    }
+
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .article-card-home {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 0.8rem;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .article-card-home:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-color: #0066CC;
+    }
+
+    .article-image-home {
+        width: 100%;
+        height: 180px;
+        background: linear-gradient(135deg, #e0e7ff 0%, #fce7f3 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .article-image-home img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .article-card-home:hover .article-image-home img {
+        transform: scale(1.05);
+    }
+
+    .article-content-home {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .article-title-home {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0066CC;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .article-title-home a {
+        color: #0066CC;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .article-title-home a:hover {
+        color: #004099;
+        text-decoration: underline;
+    }
+
+    .article-excerpt-home {
+        font-size: 0.95rem;
+        color: #666;
+        margin: 0;
+        line-height: 1.6;
+        flex: 1;
+    }
+
+    .article-footer-home {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .article-meta-home {
+        font-size: 0.85rem;
+        color: #999;
+    }
+
+    .article-category-home {
+        background: rgba(0, 102, 204, 0.1);
+        color: #0066CC;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-read-more {
+        padding: 0.6rem 1.2rem;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .btn-read-more:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 102, 204, 0.3);
+    }
+
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        color: white;
+        padding: 4rem 2rem;
+        text-align: center;
+        border-radius: 1.5rem;
+        margin: 3rem 0;
+    }
+
+    .cta-section h2 {
+        font-size: 2.2rem;
+        margin: 0 0 1.5rem 0;
+        font-weight: 800;
+    }
+
+    .cta-section p {
+        font-size: 1.1rem;
+        margin: 0 0 2rem 0;
+        opacity: 0.95;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-cta-primary {
+        padding: 0.9rem 2rem;
+        background: white;
+        color: #0066CC;
+        border: none;
+        border-radius: 0.6rem;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-cta-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    .footer-section {
+        background: #1a1a1a;
+        color: white;
+        padding: 3rem 2rem;
+        margin-top: 3rem;
+    }
+
+    .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .footer-column h4 {
+        color: #FF9900;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+
+    .footer-column ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .footer-column ul li {
+        margin-bottom: 0.75rem;
+    }
+
+    .footer-column ul li a {
+        color: #ccc;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .footer-column ul li a:hover {
+        color: #FF9900;
+    }
+
+    .footer-bottom {
+        border-top: 1px solid #333;
+        padding-top: 2rem;
+        text-align: center;
+        color: #999;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 4rem 1.5rem;
+        }
+
+        .hero-section h1 {
+            font-size: 2.2rem;
+        }
+
+        .hero-section p {
+            font-size: 1.1rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-primary-hero,
+        .btn-secondary-hero {
+            width: 100%;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .articles-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .cta-section {
+            padding: 2.5rem 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .cta-section h2 {
+            font-size: 1.8rem;
+        }
+
+        .cta-section p {
+            font-size: 1rem;
+        }
+
+        .cta-buttons {
+            flex-direction: column;
+        }
+
+        .btn-cta-primary {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-section h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-section p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.6rem;
+        }
+
+        .section-header p {
+            font-size: 0.95rem;
+        }
+
+        .feature-card {
+            padding: 1.5rem;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+        }
+
+        .articles-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cta-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            font-size: 0.95rem;
+        }
+
+        .footer-content {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+
+    /* Authenticated User Dashboard Styles */
+    .dashboard-welcome {
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .welcome-content h1 {
+        font-size: 2.2rem;
+        margin: 0 0 0.5rem 0;
+        font-weight: 800;
+    }
+
+    .welcome-content p {
+        font-size: 1.1rem;
+        margin: 0;
+        opacity: 0.95;
+    }
+
+    .welcome-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-dashboard-action {
+        padding: 0.8rem 1.8rem;
+        background: white;
+        color: #0066CC;
+        border: none;
+        border-radius: 0.6rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-dashboard-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    /* User Stats Cards */
+    .user-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.8rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+        text-align: center;
+    }
+
+    .stat-card h3 {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 0 0 0.75rem 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0066CC;
+        margin: 0;
+    }
+
+    .stat-card p {
+        font-size: 0.85rem;
+        color: #999;
+        margin: 0.5rem 0 0 0;
+    }
+
+    /* Personalized Content Section */
+    .personalized-section {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+        margin-bottom: 2.5rem;
+    }
+
+    .personalized-section h2 {
+        font-size: 1.5rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+        font-weight: 700;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(0, 102, 204, 0.1);
+    }
+
+    .quick-links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .quick-link-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+        padding: 1.5rem;
+        border-radius: 0.8rem;
+        border: 2px solid #e0e0e0;
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #333;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .quick-link-card:hover {
+        border-color: #0066CC;
+        background: linear-gradient(135deg, #e0e7ff 0%, #ffffff 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 102, 204, 0.15);
+    }
+
+    .quick-link-icon {
+        font-size: 2rem;
+    }
+
+    .quick-link-card h3 {
+        font-size: 1.1rem;
+        color: #0066CC;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .quick-link-card p {
+        font-size: 0.85rem;
+        color: #666;
+        margin: 0;
+    }
+
+    .recommended-articles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .recommended-article {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 0.8rem;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .recommended-article:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-color: #0066CC;
+    }
+
+    .recommended-image {
+        width: 100%;
+        height: 150px;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        overflow: hidden;
+    }
+
+    .recommended-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .recommended-article:hover .recommended-image img {
+        transform: scale(1.05);
+    }
+
+    .recommended-body {
+        padding: 1.25rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .recommended-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0066CC;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .recommended-title a {
+        color: #0066CC;
+        text-decoration: none;
+    }
+
+    .recommended-title a:hover {
+        text-decoration: underline;
+        color: #004099;
+    }
+
+    .recommended-excerpt {
+        font-size: 0.85rem;
+        color: #666;
+        margin: 0;
+        line-height: 1.5;
+        flex: 1;
+    }
+
+    .recommended-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.75rem;
+        border-top: 1px solid #e0e0e0;
+        font-size: 0.8rem;
+    }
+
+    .recommended-category {
+        background: rgba(0, 102, 204, 0.1);
+        color: #0066CC;
+        padding: 0.2rem 0.6rem;
+        border-radius: 0.3rem;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-welcome {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .welcome-content h1 {
+            font-size: 1.8rem;
+        }
+
+        .welcome-content p {
+            font-size: 1rem;
+        }
+
+        .welcome-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-dashboard-action {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .user-stats {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .personalized-section {
+            padding: 1.5rem;
+        }
+
+        .quick-links-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .recommended-articles {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .dashboard-welcome {
+            padding: 1.5rem;
+        }
+
+        .welcome-content h1 {
+            font-size: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+
+        .user-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-links-grid {
+            gap: 1rem;
+        }
+
+        .recommended-articles {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="homepage">
+    {% if user.is_authenticated %}
+    <!-- Authenticated User Dashboard -->
+    <div class="section-container" style="padding-top: 2rem;">
+        <div class="dashboard-welcome">
+            <div class="welcome-content">
+                <h1> Bienvenue {{ user.first_name|default:user.username }} !</h1>
+                <p>Continuez votre parcours sur PolyCoeur et découvrez du contenu personnalisé</p>
+            </div>
+            <div class="welcome-actions">
+                {% if user.is_staff %}
+                    <a href="{% url 'articles:admin_dashboard' %}" class="btn-dashboard-action">📊 Tableau Admin</a>
+                {% else %}
+                    <a href="{% url 'articles:user_dashboard' %}" class="btn-dashboard-action">📊 Mon Tableau</a>
+                {% endif %}
+                <a href="{% url 'articles:article_list' %}" class="btn-dashboard-action">📚 Tous les Articles</a>
+                <a href="{% url 'accounts:profile' %}" class="btn-dashboard-action">⚙️ Mon Profil</a>
+            </div>
+        </div>
+
+        <!-- Quick Access Section -->
+        <div class="personalized-section">
+            <h2>🚀 Accès Rapide</h2>
+            <div class="quick-links-grid">
+                <a href="{% url 'articles:article_list' %}" class="quick-link-card">
+                    <div class="quick-link-icon">📖</div>
+                    <h3>Explorer les Articles</h3>
+                    <p>Découvrez les dernières publications</p>
+                </a>
+                <a href="{% url 'accounts:profile' %}" class="quick-link-card">
+                    <div class="quick-link-icon">👤</div>
+                    <h3>Modifier mon Profil</h3>
+                    <p>Gérer mes informations</p>
+                </a>
+                {% if user.is_staff %}
+                {% else %}
+                <a href="{% url 'articles:submit_article' %}" class="quick-link-card">
+                    <div class="quick-link-icon">✍️</div>
+                    <h3>Soumettre un Article</h3>
+                    <p>Partager votre contenu</p>
+                    
+                </a>
+                {% endif %}
+                <a href="{% url 'articles:user_dashboard' %}" class="quick-link-card">
+                    <div class="quick-link-icon">📊</div>
+                    <h3>Voir mon Tableau</h3>
+                    <p>Consulter mes statistiques</p>
+                </a>
+                <a href="{% url 'donation' %}" class="quick-link-card">
+                    <div class="quick-link-icon">❤️</div>
+                    <h3>Soutenir PolyCoeur</h3>
+                    <p>Contribuer au projet</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recommended Articles -->
+        {% if latest_articles %}
+        <div class="personalized-section">
+            <h2>📚 Lectures Recommandées</h2>
+            <div class="recommended-articles">
+                {% for article in latest_articles|slice:":3" %}
+                <article class="recommended-article">
+                    {% if article.image %}
+                    <div class="recommended-image">
+                        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+                    </div>
+                    {% else %}
+                    <div class="recommended-image">📄</div>
+                    {% endif %}
+                    <div class="recommended-body">
+                        <h3 class="recommended-title"><a href="{% url 'articles:article_detail' article.slug %}">{{ article.title }}</a></h3>
+                        <p class="recommended-excerpt">{{ article.content|truncatewords:15 }}</p>
+                        <div class="recommended-footer">
+                            <span class="recommended-category">{{ article.category.name }}</span>
+                            <a href="{% url 'articles:article_detail' article.slug %}" style="color: #0066CC; text-decoration: none; font-weight: 600;">Lire →</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="{% url 'articles:article_list' %}" class="btn-read-more" style="padding: 0.9rem 2.5rem; font-size: 1rem;">
+                    📚 Voir tous les articles
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <!-- Non-Authenticated User - Public Homepage -->
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>{% comment %} 🌟 {% endcomment %} Bienvenue sur PolyCoeur</h1>
+            <p>Une plateforme dédiée au partage de ressources, d'articles et d'idées innovantes pour nos communautés étudiantes</p>
+            <div class="hero-buttons">
+                <a href="{% url 'accounts:signup' %}" class="btn-primary-hero">{% comment %} 🚀 {% endcomment %} Créer un compte</a>
+                <a href="{% url 'login' %}" class="btn-secondary-hero">{% comment %} 🔐 {% endcomment %} Se connecter</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-container">
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="section-header">
+                <h2>Pourquoi PolyCoeur ?</h2>
+                <p>Explorez une plateforme complète conçue pour faciliter l'apprentissage et l'engagement communautaire</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 📖 {% endcomment %}</div>
+                    <h3>Ressources Variées</h3>
+                    <p>Accédez à une vaste collection d'articles, de tutoriels et de guides organisés par catégories</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 👥 {% endcomment %}</div>
+                    <h3>Communauté Active</h3>
+                    <p>Rejoignez une communauté engagée d'étudiants et de contributeurs passionnés</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 💡 {% endcomment %}</div>
+                    <h3>Idées Innovantes</h3>
+                    <p>Partagez vos idées, vos créations et inspirez d'autres membres de la plateforme</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 🎯 {% endcomment %}</div>
+                    <h3>Objectifs Clairs</h3>
+                    <p>Suivez votre progression et atteignez vos objectifs d'apprentissage avec nos outils intégrés</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 🔒 {% endcomment %}</div>
+                    <h3>Sécurité Garantie</h3>
+                    <p>Profitez d'une plateforme sécurisée qui protège vos données et votre confidentialité</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">{% comment %} 📱 {% endcomment %}</div>
+                    <h3>Accessible Partout</h3>
+                    <p>Accédez à PolyCoeur depuis votre ordinateur, tablette ou téléphone mobile</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Latest Articles Section -->
+        {% if latest_articles %}
+        <section class="articles-section">
+            <div class="section-header">
+                <h2>{% comment %} 🆕 {% endcomment %} Derniers Articles</h2>
+                <p>Découvrez les contenus récemment publiés par notre communauté</p>
+            </div>
+
+            <div class="articles-grid">
+                {% for article in latest_articles %}
+                <article class="article-card-home">
+                    {% if article.image %}
+                    <div class="article-image-home">
+                        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+                    </div>
+                    {% else %}
+                    <div class="article-image-home" style="background: linear-gradient(135deg, #0066CC 0%, #004099 100%);"></div>
+                    {% endif %}
+
+                    <div class="article-content-home">
+                        <h3 class="article-title-home"><a href="{% url 'articles:article_detail' article.slug %}">{{ article.title }}</a></h3>
+                        <p class="article-excerpt-home">{{ article.content|truncatewords:25 }}</p>
+                        <div class="article-footer-home">
+                            <span class="article-category-home">{{ article.category.name }}</span>
+                            <a href="{% url 'articles:article_detail' article.slug %}" class="btn-read-more">Lire</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="{% url 'login' %}?next={% url 'articles:article_list' %}" class="btn-read-more" style="padding: 0.9rem 2.5rem; font-size: 1rem;">
+                    {% comment %} 📚 {% endcomment %} Voir tous les articles (connectez-vous)
+                </a>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Call to Action Section -->
+        <section class="cta-section">
+            <h2>Prêt à commencer ?</h2>
+            <p>Rejoignez des milliers d'utilisateurs qui utilisent PolyCoeur pour apprendre, partager et grandir ensemble</p>
+            <div class="cta-buttons">
+                <a href="{% url 'accounts:signup' %}" class="btn-cta-primary">{% comment %} ✨ {% endcomment %} Créer un compte gratuit</a>
+                <a href="{% url 'donation' %}" class="btn-cta-primary" style="background: transparent; border: 2px solid white; color: white;">{% comment %} ❤️ {% endcomment %} Nous soutenir</a>
+            </div>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

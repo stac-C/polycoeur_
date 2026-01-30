@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container subscribe-success-container" style="max-width:600px;margin:4rem auto;padding:0 1rem;text-align:center;">
+    <section style="background:rgba(255,255,255,0.97);padding:3rem;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+        <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
+        <h1 style="color:var(--primary-blue);margin-bottom:1rem;">Inscription réussie !</h1>
+        <p style="color:var(--text-dark);font-size:1.1rem;margin-bottom:1.5rem;">
+            Merci de vous être abonné(e) à PolyCoeur. Un email de confirmation a été envoyé. Consultez votre boîte mail pour finaliser.
+        </p>
+        <p style="color:var(--text-light);margin-bottom:2rem;">
+            Vous recevrez désormais les dernières actualités et articles de notre communauté.
+        </p>
+        <a href="{% url 'articles:article_list' %}" class="btn btn-subscribe" style="display:inline-block;padding:0.75rem 2rem;border-radius:8px;text-decoration:none;color:white;font-weight:700;">
+            Retour aux articles
+        </a>
+    </section>
+</div>
+{% endblock %}

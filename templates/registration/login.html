@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .auth-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .auth-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        width: 100%;
+        max-width: 1000px;
+        align-items: center;
+    }
+
+    .auth-content {
+        padding: 2rem;
+    }
+
+    .auth-content h1 {
+        font-size: 2.2rem;
+        margin: 0 0 0.5rem 0;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+    }
+
+    .auth-content p {
+        font-size: 1rem;
+        color: #666;
+        margin: 0 0 2rem 0;
+        line-height: 1.6;
+    }
+
+    .auth-benefits {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .auth-benefits li {
+        padding: 0.75rem 0 0.75rem 2rem;
+        position: relative;
+        color: #555;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .auth-benefits li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #FF9900;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .auth-form-wrapper {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+    }
+
+    .auth-form-wrapper h2 {
+        font-size: 1.6rem;
+        color: #333;
+        margin: 0 0 1.5rem 0;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: border-color 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #0066CC;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .form-group ul {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+
+    .form-group li {
+        padding: 0.5rem 0;
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .form-group .errorlist {
+        list-style: none;
+        padding: 0.75rem;
+        margin: 0.5rem 0 1rem 0;
+        background: #fee;
+        border-left: 4px solid #f44;
+        border-radius: 0.5rem;
+        color: #c33;
+        font-size: 0.9rem;
+    }
+
+    .form-group .errorlist li {
+        padding: 0.25rem 0;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 102, 204, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .auth-links p {
+        margin: 0.75rem 0;
+        font-size: 0.95rem;
+    }
+
+    .auth-links a {
+        color: #0066CC;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .auth-links a:hover {
+        color: #FF9900;
+    }
+
+    .divider {
+        text-align: center;
+        margin: 1.5rem 0;
+        position: relative;
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e0e0e0;
+    }
+
+    .divider span {
+        background: white;
+        padding: 0 1rem;
+        color: #999;
+        font-size: 0.9rem;
+        position: relative;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .auth-wrapper {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .auth-content {
+            padding: 1rem;
+        }
+
+        .auth-content h1 {
+            font-size: 1.8rem;
+        }
+
+        .auth-form-wrapper {
+            padding: 1.5rem;
+        }
+
+        .auth-form-wrapper h2 {
+            font-size: 1.4rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-container {
+            padding: 1rem;
+        }
+
+        .auth-content {
+            display: none;
+        }
+
+        .auth-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .auth-form-wrapper {
+            padding: 1.25rem;
+        }
+
+        .auth-form-wrapper h2 {
+            font-size: 1.3rem;
+        }
+
+        .auth-content h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-wrapper">
+        <!-- Left Content Section -->
+        <div class="auth-content">
+            <h1>Bienvenue</h1>
+            <p>Connectez-vous à PolyCoeur pour accéder à tous nos services.</p>
+            
+            <ul class="auth-benefits">
+                <li>Accédez à une communauté engagée</li>
+                <li>Consultez les articles exclusifs</li>
+                <li>Participez aux événements</li>
+                <li>Partagez vos projets</li>
+                <li>Contribuez au changement</li>
+            </ul>
+
+            <p style="margin-top: 2rem; font-size: 0.9rem; color: #999;">
+                Vous n'avez pas de compte ? <a href="{% url 'accounts:signup' %}" style="color: #0066CC; text-decoration: none; font-weight: 600;">S'inscrire</a>
+            </p>
+        </div>
+
+        <!-- Right Form Section -->
+        <div class="auth-form-wrapper">
+            <h2>Se Connecter</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 0.75rem; margin-bottom: 1rem; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 0.5rem; color: #155724;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div style="padding: 0.75rem; margin-bottom: 1rem; background: #fee; border: 1px solid #fcc; border-radius: 0.5rem; color: #c33;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.errors %}
+                            <ul style="list-style: none; padding: 0.5rem 0 0 0; margin: 0; color: #c33; font-size: 0.85rem;">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        {% if field.help_text %}
+                            <small style="color: #999; font-size: 0.85rem; display: block; margin-top: 0.3rem;">{{ field.help_text|safe }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="submit-btn">Se Connecter</button>
+            </form>
+
+            <div class="auth-links">
+                <p><a href="{% url 'password_reset' %}">Mot de passe oublié ?</a></p>
+                <div class="divider">
+                    <span>ou</span>
+                </div>
+                <p>Nouveau sur PolyCoeur ? <a href="{% url 'accounts:signup' %}">Créer un compte</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

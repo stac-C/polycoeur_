@@ -1,0 +1,10 @@
+Confirmez votre abonnement à la newsletter
+
+Bonjour {{ subscriber.name|default:"ami(e)" }},
+
+Merci de vous être inscrit(e) à la newsletter PolyCoeur.
+Pour finaliser votre abonnement, copiez-collez le lien suivant dans votre navigateur :
+
+{{ confirm_url }}
+
+Si vous n'avez pas demandé cet email, ignorez-le.

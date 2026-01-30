@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+    <title>{{ category.name }} — Articles — PolyCoeur</title>
+{% endblock %}
+
+{% block content %}
+<div class="container article-list">
+    <header class="hero">
+        <h1>{{ category.name }}</h1>
+        {% if category.description %}
+            <p class="lead">{{ category.description }}</p>
+        {% endif %}
+    </header>
+
+    <div class="content-grid">
+        <aside class="sidebar">
+            <div class="card sidebar-card">
+                <h4>Catégories</h4>
+                <ul class="category-list">
+                    {% for cat in categories %}
+                        <li>
+                            <a href="{% url 'articles:category_article_list' cat.slug %}">
+                                {{ cat.name }} <span class="muted">({{ cat.num_articles }})</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <section class="main">
+            {% if articles %}
+                <div class="card-grid">
+                    {% for article in articles %}
+                        <article class="card article-card" aria-labelledby="article-{{ article.id }}" data-slug="{{ article.slug }}">
+                            {% if article.image %}
+                                <div class="card-media">
+                                    <a href="{% url 'articles:article_detail' article.slug %}">
+                                        <img src="{{ article.image.url }}" alt="{{ article.title }}" loading="lazy" decoding="async">
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="card-media placeholder" aria-hidden="true"></div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h3 id="article-{{ article.id }}" class="card-title"><a href="{% url 'articles:article_detail' article.slug %}">{{ article.title }}</a></h3>
+                                <p class="card-excerpt">{{ article.content|truncatewords:35 }}</p>
+                                <div class="card-meta"><span class="category">{{ article.category.name }}</span> • <time datetime="{{ article.created_at|date:'c' }}">{{ article.created_at|date:"d/m/Y" }}</time></div>
+                                <p>
+                                    <a class="btn btn-outline" href="{% url 'articles:article_detail' article.slug %}">Lire la suite</a>
+                                    {% if request.user.is_authenticated %}
+                                        {% if article.pk in liked_set %}
+                                            <button class="btn btn-like liked" data-slug="{{ article.slug }}" aria-pressed="true">❤ <span class="like-count">{{ article.likes_count }}</span></button>
+                                        {% else %}
+                                            <button class="btn btn-like" data-slug="{{ article.slug }}" aria-pressed="false">❤ <span class="like-count">{{ article.likes_count }}</span></button>
+                                        {% endif %}
+                                    {% else %}
+                                        <a class="btn btn-like" href="{% url 'login' %}?next={% url 'articles:category_article_list' category.slug %}">❤ <span class="like-count">{{ article.likes_count }}</span></a>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <nav class="pagination" aria-label="Pagination">
+                    <span class="page-info">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                    <div class="page-links">
+                        {% if page_obj.has_previous %}
+                            <a class="btn btn-light" style="background-color: #0571b9;text-decoration: none;" href="?page={{ page_obj.previous_page_number }}">« Précédent</a>
+                        {% endif %}
+                                    {% for num in page_obj.paginator.page_range %}
+                                        {% if num == page_obj.number %}
+                                            <span class="btn btn-primary current" style="background-color: #0571b9;text-decoration: none;">{{ num }}</span>
+                                        {% else %}
+                                            <a class="btn btn-light" style="background-color: #0571b9;text-decoration: none;" href="?page={{ num }}">{{ num }}</a>
+                                        {% endif %}
+                                    {% endfor %}
+                        {% if page_obj.has_next %}
+                            <a class="btn btn-light" style="background-color: #0571b9;text-decoration: none;" href="?page={{ page_obj.next_page_number }}">Suivant »</a>
+                        {% endif %}
+                    </div>
+                </nav>
+
+            {% else %}
+                <p>Aucun article dans cette catégorie pour le moment.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+document.addEventListener('click', function(e){
+     const btn = e.target.closest('.btn-like');
+     if(!btn) return;
+     
+     e.preventDefault();
+     e.stopPropagation();
+     
+     const slug = btn.getAttribute('data-slug');
+     if(!slug) return;
+
+     console.log('[LIKE] Clicked on article:', slug);
+
+     const countSpan = btn.querySelector('.like-count');
+     const prevCount = countSpan ? parseInt(countSpan.textContent || '0', 10) : 0;
+     const wasPressed = btn.getAttribute('aria-pressed') === 'true';
+
+     console.log('[LIKE] Current state: pressed=' + wasPressed + ', count=' + prevCount);
+
+     if(!wasPressed){
+         if(countSpan) countSpan.textContent = prevCount + 1;
+         btn.classList.add('liked');
+         btn.setAttribute('aria-pressed', 'true');
+         console.log('[LIKE] Optimistic: liked +1');
+     } else {
+         if(countSpan) countSpan.textContent = Math.max(0, prevCount - 1);
+         btn.classList.remove('liked');
+         btn.setAttribute('aria-pressed', 'false');
+         console.log('[LIKE] Optimistic: unliked -1');
+     }
+
+     const url = `/articles/article/${slug}/like/`;
+     console.log('[LIKE] Sending POST to:', url);
+     
+     fetch(url, {method:'POST', headers:{'X-CSRFToken': getCookie('csrftoken')}})
+        .then(r=>{
+            console.log('[LIKE] Response status:', r.status);
+            if(r.status === 403) {
+              console.log('[LIKE] 403 - Redirecting to login');
+              window.location.href = '/accounts/login/?next=' + encodeURIComponent(window.location.pathname);
+              return Promise.reject('auth');
+            }
+            return r.json();
+        })
+        .then(data=>{
+            console.log('[LIKE] Server response:', data);
+            const countSpan = btn.querySelector('.like-count');
+            if(countSpan) countSpan.textContent = data.likes_count;
+            btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+            btn.classList.toggle('liked', !!data.liked);
+            console.log('[LIKE] UI Updated: liked=' + data.liked + ', count=' + data.likes_count);
+        }).catch((err)=>{
+            console.log('[LIKE] Error:', err);
+            if(err === 'auth') return;
+            if(countSpan) countSpan.textContent = prevCount;
+            btn.setAttribute('aria-pressed', wasPressed ? 'true' : 'false');
+            btn.classList.toggle('liked', !!wasPressed);
+            console.log('[LIKE] Reverted');
+        });
+});
+</script>
+<script>
+// WebSocket subscriber to receive live likes_count updates across tabs
+;(function(){
+    if(!('WebSocket' in window)) return;
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(wsScheme + '://' + window.location.host + '/ws/articles/');
+    const subscribed = new Set();
+    socket.addEventListener('open', function(){
+        document.querySelectorAll('.article-card[data-slug]').forEach(function(card){
+            const slug = card.getAttribute('data-slug');
+            if(slug && !subscribed.has(slug)){
+                socket.send(JSON.stringify({command:'subscribe', slug: slug}));
+                subscribed.add(slug);
+            }
+        });
+    });
+
+    socket.addEventListener('message', function(ev){
+        try{
+            const data = JSON.parse(ev.data);
+            if(data && data.type === 'likes.update' && data.slug){
+                const slug = data.slug;
+                const count = data.likes_count;
+                document.querySelectorAll('.btn-like[data-slug="' + slug + '"] .like-count').forEach(function(span){
+                    span.textContent = count;
+                });
+            }
+        }catch(e){/* ignore */}
+    });
+
+    window.addEventListener('beforeunload', function(){
+        subscribed.forEach(function(slug){
+            try{ socket.send(JSON.stringify({command:'unsubscribe', slug: slug})); }catch(e){}
+        });
+        try{ socket.close(); }catch(e){}
+    });
+})();
+</script>
+{% endblock %}

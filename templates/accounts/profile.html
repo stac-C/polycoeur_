@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    .profile-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .profile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .profile-header h1 {
+        font-size: 2.2rem;
+        color: #0066CC;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .btn-update {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        color: white;
+        border: none;
+        border-radius: 0.6rem;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 102, 204, 0.3);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-sidebar-left {
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .profile-avatar-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 1rem;
+        border: 4px solid #0066CC;
+    }
+
+    .profile-avatar-name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0066CC;
+        margin: 0;
+    }
+
+    .profile-avatar-username {
+        font-size: 0.9rem;
+        color: #999;
+        margin: 0.25rem 0 1rem 0;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .quick-btn {
+        padding: 0.75rem 1rem;
+        background: white;
+        border: 2px solid #0066CC;
+        color: #0066CC;
+        border-radius: 0.6rem;
+        text-decoration: none;
+        font-weight: 600;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .quick-btn:hover {
+        background: #0066CC;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .quick-btn.logout {
+        border-color: #FF6B6B;
+        color: #FF6B6B;
+    }
+
+    .quick-btn.logout:hover {
+        background: #FF6B6B;
+        color: white;
+    }
+
+    .profile-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .profile-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+    }
+
+    .profile-card h3 {
+        font-size: 1.1rem;
+        color: #0066CC;
+        margin: 0 0 1rem 0;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .profile-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .profile-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .profile-info-label {
+        font-weight: 600;
+        color: #333;
+        min-width: 140px;
+    }
+
+    .profile-info-value {
+        color: #666;
+        text-align: right;
+        flex: 1;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .kpi-item {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.1) 0%, rgba(255, 153, 0, 0.1) 100%);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        text-align: center;
+    }
+
+    .kpi-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #0066CC;
+        margin-bottom: 0.25rem;
+    }
+
+    .kpi-label {
+        font-size: 0.85rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .recent-activity {
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    .recent-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .recent-item:last-child {
+        border-bottom: none;
+    }
+
+    .recent-actor {
+        font-weight: 600;
+        color: #0066CC;
+    }
+
+    .recent-time {
+        color: #999;
+        font-size: 0.8rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    @media (max-width: 768px) {
+        .profile-container {
+            padding: 1rem;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-update {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-sidebar-left {
+            position: static;
+        }
+
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: 1;
+        }
+
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .profile-card {
+            padding: 1rem;
+        }
+
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <h1>👤 Mon Profil</h1>
+        <a href="{% url 'accounts:profile_update' %}" class="btn-update">✏️ Modifier mon profil</a>
+    </div>
+
+    <div class="profile-grid">
+        <!-- Sidebar gauche -->
+        <div class="profile-sidebar-left">
+            <div class="profile-avatar-card">
+                <img src="{{ user.profile.avatar_url }}" alt="Photo de profil" class="profile-avatar">
+                <h2 class="profile-avatar-name">{{ user.get_full_name|default:user.username }}</h2>
+                <p class="profile-avatar-username">@{{ user.username }}</p>
+            </div>
+
+            <div class="quick-actions">
+                <a href="{% url 'accounts:profile_update' %}" class="quick-btn">✏️ Éditer</a>
+                <a href="{% url 'articles:submission_list' %}" class="quick-btn">📝 Mes articles</a>
+                <a href="{% url 'articles:notifications' %}" class="quick-btn">🔔 Notifications</a>
+                <a href="{% url 'articles:subscribe' %}" class="quick-btn">📬 S'abonner</a>
+                <a href="{% url 'logout' %}" class="quick-btn logout">🚪 Déconnexion</a>
+            </div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="profile-content">
+            <!-- Informations personnelles -->
+            <div class="profile-card">
+                <h3>📋 Infos Personnelles</h3>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Email:</span>
+                    <span class="profile-info-value">{{ user.email }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Bio:</span>
+                    <span class="profile-info-value">{{ user.profile.bio|default:"Non renseigné" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Naissance:</span>
+                    <span class="profile-info-value">{{ user.profile.date_naissance|default:"Non renseignée"|date:"d/m/Y" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Genre:</span>
+                    <span class="profile-info-value">{{ user.profile.get_genre_display|default:"Non renseigné" }}</span>
+                </div>
+            </div>
+
+            <!-- Coordonnées -->
+            <div class="profile-card">
+                <h3>📍 Coordonnées</h3>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Téléphone:</span>
+                    <span class="profile-info-value">{{ user.contact.telephone|default:"Non renseigné" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Adresse:</span>
+                    <span class="profile-info-value">{{ user.contact.adresse|default:"Non renseignée" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Ville:</span>
+                    <span class="profile-info-value">{{ user.contact.ville|default:"Non renseigné" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Code postal:</span>
+                    <span class="profile-info-value">{{ user.contact.code_postal|default:"Non renseigné" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Pays:</span>
+                    <span class="profile-info-value">{{ user.contact.pays|default:"Non renseigné" }}</span>
+                </div>
+            </div>
+
+            <!-- Mes Indicateurs -->
+            <div class="profile-card">
+                <h3>📊 Mes Indicateurs</h3>
+                <div class="kpi-grid">
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpiTotal">-</div>
+                        <div class="kpi-label">Total</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpiApproved">-</div>
+                        <div class="kpi-label">Approuvés</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpiPending">-</div>
+                        <div class="kpi-label">En attente</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpiApprovalRate">-</div>
+                        <div class="kpi-label">Taux approb.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact d'urgence -->
+            <div class="profile-card">
+                <h3>🚨 Contact Urgence</h3>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Nom:</span>
+                    <span class="profile-info-value">{{ user.contact.urgence_nom|default:"Non renseigné" }}</span>
+                </div>
+                <div class="profile-info-row">
+                    <span class="profile-info-label">Téléphone:</span>
+                    <span class="profile-info-value">{{ user.contact.urgence_telephone|default:"Non renseigné" }}</span>
+                </div>
+            </div>
+
+            <!-- Activité récente (full width) -->
+            <div class="profile-card full-width">
+                <h3>📈 Activité Récente</h3>
+                <div class="recent-activity" id="profileRecent">
+                    <em style="color: #999;">Chargement...</em>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block extra_scripts %}
+<script>
+// Read cookie CSRF helper
+function getCookie(name) {
+    let v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+}
+
+// Fetch user dashboard data to populate KPIs and recent activity
+document.addEventListener('DOMContentLoaded', function(){
+    const recentContainer = document.querySelector('#profileRecent');
+    const kpiTotalEl = document.querySelector('#kpiTotal');
+    const kpiApprovedEl = document.querySelector('#kpiApproved');
+    const kpiPendingEl = document.querySelector('#kpiPending');
+    const kpiApprovalRateEl = document.querySelector('#kpiApprovalRate');
+
+    // show loading state
+    recentContainer.innerHTML = '<em style="color: #999;">Chargement...</em>';
+    kpiTotalEl.textContent = '…';
+    kpiApprovedEl.textContent = '…';
+    kpiPendingEl.textContent = '…';
+    kpiApprovalRateEl.textContent = '…';
+
+    fetch('{% url "articles:user_dashboard_data" %}?days=30')
+        .then(r => {
+            if(!r.ok) throw new Error('Network');
+            return r.json();
+        })
+        .then(payload => {
+            // KPIs
+            const total = payload.total ?? '-';
+            const approved = (payload.status && (payload.status['Approuvé'] || payload.status['Approved'])) || '-';
+            const pending = (payload.status && (payload.status['En attente'] || payload.status['Pending'])) || '-';
+            const approvalRate = (payload.approval_rate !== undefined) ? payload.approval_rate + '%' : '-';
+
+            kpiTotalEl.textContent = total;
+            kpiApprovedEl.textContent = approved;
+            kpiPendingEl.textContent = pending;
+            kpiApprovalRateEl.textContent = approvalRate;
+
+            // Recent activities
+            recentContainer.innerHTML = '';
+            if (payload.recent_activities && payload.recent_activities.length) {
+                payload.recent_activities.slice(0, 10).forEach(act => {
+                    const item = document.createElement('div');
+                    item.className = 'recent-item';
+                    const whenText = act.when ? new Date(act.when).toLocaleString('fr-FR') : '';
+                    item.innerHTML = `<span class="recent-actor">${act.actor || act.user}</span> ${act.action || 'a réalisé une action'}<br/><span class="recent-time">· ${whenText}</span>`;
+                    recentContainer.appendChild(item);
+                });
+            } else {
+                recentContainer.innerHTML = '<em style="color: #999;">Aucune activité récente</em>';
+            }
+        })
+        .catch(err => {
+            recentContainer.innerHTML = '<em style="color: #c33;">Impossible de charger l\'activité</em>';
+            console.error('profile recent fetch error', err);
+        });
+});
+</script>
+{% endblock %}
+{% endblock %}

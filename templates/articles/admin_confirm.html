@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width:700px;margin:2rem auto;">
+  <style>
+    .confirm-wrapper { display:flex; flex-direction:column; gap:1rem; }
+    .confirm-actions { display:flex; gap:0.75rem; flex-wrap:wrap; }
+    @media (max-width:767px) { .confirm-actions { flex-direction:column; } .confirm-actions .btn { width:100%; } }
+  </style>
+  <div class="confirm-wrapper">
+    <h2>Confirmer {{ action }}</h2>
+    <p>Êtes-vous sûr(e) de vouloir {{ action }} la soumission "{{ submission.title }}" ?</p>
+    <form method="post" class="confirm-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Oui, {{ action }}</button>
+      <a href="{% url 'articles:admin_pending' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

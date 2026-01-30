@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+    <title>{{ article.title }} — PolyCoeur</title>
+    <meta name="description" content="{{ article.content|striptags|truncatewords:25 }}">
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ article.title }}" />
+    <meta property="og:description" content="{{ article.content|striptags|truncatewords:25 }}" />
+    <meta property="og:type" content="article" />
+    {% if article.image %}
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.image.url }}" />
+    {% endif %}
+    <style>
+        .article-detail {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .article-hero-section {
+            margin-bottom: 3rem;
+        }
+
+        .article-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .article-header-bar h1 {
+            font-size: 2.2rem;
+            color: #0066CC;
+            margin: 0;
+            font-weight: 700;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .article-back-btn {
+            padding: 0.6rem 1.2rem;
+            background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+            color: white;
+            border: none;
+            border-radius: 0.6rem;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .article-back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.3);
+        }
+
+        .article-meta-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+            border-radius: 0.8rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .meta-item strong {
+            color: #0066CC;
+            font-weight: 600;
+        }
+
+        .article-hero-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-container {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 2rem;
+        }
+
+        .article-main-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .article-main-content p {
+            color: #555;
+            line-height: 1.8;
+            margin: 1.5rem 0;
+            font-size: 1rem;
+        }
+
+        .like-button-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .btn-like {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: 2px solid #FF9900;
+            color: #FF9900;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-like:hover {
+            background: #FF9900;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-like.liked {
+            background: #FF9900;
+            color: white;
+        }
+
+        .like-count {
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .article-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0e0e0;
+        }
+
+        .sidebar-card h3 {
+            font-size: 1.1rem;
+            color: #0066CC;
+            margin: 0 0 1rem 0;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .category-list li {
+            margin-bottom: 0.75rem;
+        }
+
+        .category-list a {
+            color: #0066CC;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-list a:hover {
+            color: #FF9900;
+        }
+
+        .category-badge {
+            background: #e3f2fd;
+            color: #0066CC;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .article-detail {
+                padding: 1rem;
+            }
+
+            .article-header-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .article-header-bar h1 {
+                font-size: 1.8rem;
+            }
+
+            .article-back-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .article-container {
+                grid-template-columns: 1fr;
+            }
+
+            .article-main-content {
+                padding: 1.5rem;
+            }
+
+            .article-hero-image {
+                max-height: 300px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<article class="article-detail" data-slug="{{ article.slug }}">
+    <div class="article-hero-section">
+        <div class="article-header-bar">
+            <h1>{{ article.title }}</h1>
+            <a href="{% url 'articles:article_list' %}" class="article-back-btn">📰 Articles</a>
+        </div>
+
+        <div class="article-meta-bar">
+            <div class="meta-item">
+                <strong>📁 Catégorie:</strong>
+                <a href="{% url 'articles:category_article_list' article.category.slug %}" style="color: #0066CC; text-decoration: none; font-weight: 600;">{{ article.category.name }}</a>
+            </div>
+            <div class="meta-item">
+                <strong>📅 Publié:</strong>
+                <time datetime="{{ article.created_at|date:'c' }}">{{ article.created_at|date:"d M Y" }}</time>
+            </div>
+            {% if article.updated_at != article.created_at %}
+            <div class="meta-item">
+                <strong>✏️ Mis à jour:</strong>
+                <time datetime="{{ article.updated_at|date:'c' }}">{{ article.updated_at|date:"d M Y" }}</time>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="article-hero-image" loading="lazy" decoding="async">
+        {% endif %}
+    </div>
+
+    <div class="article-container">
+        <div class="article-main-content">
+            <div class="like-button-section">
+                {% if request.user.is_authenticated %}
+                    {% if user_liked %}
+                        <button class="btn-like liked" data-slug="{{ article.slug }}" aria-pressed="true">
+                            ❤️ <span class="like-count">{{ article.likes_count }}</span>
+                        </button>
+                    {% else %}
+                        <button class="btn-like" data-slug="{{ article.slug }}" aria-pressed="false">
+                            🤍 <span class="like-count">{{ article.likes_count }}</span>
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <a class="btn-like" href="{% url 'login' %}?next={% url 'articles:article_detail' article.slug %}">
+                        🤍 <span class="like-count">{{ article.likes_count }}</span>
+                    </a>
+                {% endif %}
+                <span style="color: #999; font-size: 0.9rem;">personnes trouvent cet article utile</span>
+            </div>
+
+            <div style="color: #555; line-height: 1.8; font-size: 1rem;">
+                {{ article.content|linebreaks }}
+            </div>
+        </div>
+
+        <aside class="article-sidebar">
+            <div class="sidebar-card">
+                <h3>📂 Catégories</h3>
+                <ul class="category-list">
+                    {% for cat in categories %}
+                        <li>
+                            <a href="{% url 'articles:category_article_list' cat.slug %}">
+                                <span>{{ cat.name }}</span>
+                                <span class="category-badge">{{ cat.num_articles }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+    </div>
+</article>
+{% endblock %}
+
+{% comment %} {% block extra_js %}
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+document.addEventListener('click', function(e){
+    const btn = e.target.closest('.btn-like');
+    if(!btn) return;
+     
+     e.preventDefault();
+     e.stopPropagation();
+     
+     const slug = btn.getAttribute('data-slug');
+     if(!slug) return;
+
+     console.log('[LIKE] Clicked on article:', slug);
+
+     const countSpan = btn.querySelector('.like-count');
+     const prevCount = countSpan ? parseInt(countSpan.textContent || '0', 10) : 0;
+     const wasPressed = btn.getAttribute('aria-pressed') === 'true';
+
+     console.log('[LIKE] Current state: pressed=' + wasPressed + ', count=' + prevCount);
+
+     if(!wasPressed){
+         if(countSpan) countSpan.textContent = prevCount + 1;
+         btn.classList.add('liked');
+         btn.setAttribute('aria-pressed', 'true');
+         console.log('[LIKE] Optimistic: liked +1');
+     } else {
+         if(countSpan) countSpan.textContent = Math.max(0, prevCount - 1);
+         btn.classList.remove('liked');
+         btn.setAttribute('aria-pressed', 'false');
+         console.log('[LIKE] Optimistic: unliked -1');
+     }
+
+     const url = `/articles/article/${slug}/like/`;
+     console.log('[LIKE] Sending POST to:', url);
+     
+     fetch(url, {method:'POST', headers:{'X-CSRFToken': getCookie('csrftoken')}})
+        .then(r=>{
+            console.log('[LIKE] Response status:', r.status);
+            if(r.status === 403) {
+              console.log('[LIKE] 403 - Redirecting to login');
+              window.location.href = '/accounts/login/?next=' + encodeURIComponent(window.location.pathname);
+              return Promise.reject('auth');
+            }
+            return r.json();
+        })
+        .then(data=>{
+            console.log('[LIKE] Server response:', data);
+            const countSpan = btn.querySelector('.like-count');
+            if(countSpan) countSpan.textContent = data.likes_count;
+            btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+            btn.classList.toggle('liked', !!data.liked);
+            console.log('[LIKE] UI Updated: liked=' + data.liked + ', count=' + data.likes_count);
+        }).catch((err)=>{
+            console.log('[LIKE] Error:', err);
+            if(err === 'auth') return;
+            if(countSpan) countSpan.textContent = prevCount;
+            btn.setAttribute('aria-pressed', wasPressed ? 'true' : 'false');
+            btn.classList.toggle('liked', !!wasPressed);
+            console.log('[LIKE] Reverted');
+        });
+});
+</script>
+<script>
+;(function(){
+    if(!('WebSocket' in window)) return;
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(wsScheme + '://' + window.location.host + '/ws/articles/');
+    const slug = document.querySelector('.article-detail')?.getAttribute('data-slug');
+    socket.addEventListener('open', function(){ if(slug) socket.send(JSON.stringify({command:'subscribe', slug: slug})); });
+    socket.addEventListener('message', function(ev){
+        try{
+            const data = JSON.parse(ev.data);
+            if(data && data.type === 'likes.update' && data.slug === slug){
+                document.querySelectorAll('.btn-like[data-slug="' + slug + '"] .like-count').forEach(function(span){ span.textContent = data.likes_count; });
+            }
+        }catch(e){ }
+    });
+    window.addEventListener('beforeunload', function(){ try{ if(slug) socket.send(JSON.stringify({command:'unsubscribe', slug: slug})); socket.close(); }catch(e){} });
+})();
+</script>
+{% endblock %} {% endcomment %}
+{% block extra_js %}
+<script>
+(function(){
+    // Helper to get Django CSRF cookie
+    function getCookie(name) {
+        const value = '; ' + document.cookie;
+        const parts = value.split('; ' + name + '=');
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    // Setup WebSocket scheme
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const wsUrl = wsScheme + '://' + window.location.host + '/ws/articles/';
+    let socket = null;
+
+    // Connect WebSocket and wire message handler
+    function connectSocket() {
+        if (!('WebSocket' in window)) return;
+        try {
+            socket = new WebSocket(wsUrl);
+            socket.addEventListener('message', function(ev){
+                try {
+                    const data = JSON.parse(ev.data);
+                    if (data && data.type === 'likes.update' && data.slug !== undefined) {
+                        const slug = data.slug;
+                        const count = data.likes_count;
+                        document.querySelectorAll('.btn-like[data-slug="' + slug + '"] .like-count').forEach(function(span){
+                            span.textContent = count;
+                        });
+                    }
+                } catch (err) {
+                    // ignore parse errors
+                }
+            });
+        } catch (e) {
+            console.warn('WebSocket connection failed', e);
+        }
+    }
+
+    // Attach delegated click handler for like buttons
+    function handleLikeClick(e) {
+        const btn = e.target.closest('.btn-like');
+        if (!btn) return;
+        const slug = btn.getAttribute('data-slug');
+        // if no slug, probably an anonymous link to login — let it behave normally
+        if (!slug) return;
+
+        e.preventDefault();
+
+        const countSpan = btn.querySelector('.like-count');
+        const prevCount = parseInt(countSpan && countSpan.textContent ? countSpan.textContent : '0', 10) || 0;
+        const wasLiked = btn.classList.contains('liked') || btn.getAttribute('aria-pressed') === 'true';
+        const newLiked = !wasLiked;
+
+        // Optimistic UI update
+        btn.classList.toggle('liked', newLiked);
+        btn.setAttribute('aria-pressed', newLiked ? 'true' : 'false');
+        if (countSpan) countSpan.textContent = newLiked ? (prevCount + 1) : Math.max(0, prevCount - 1);
+
+    // POST to like endpoint (endpoint is /articles/article/<slug>/like/)
+    const url = window.location.origin + '/articles/article/' + encodeURIComponent(slug) + '/like/';
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
+        }).then(function(response){
+            if (response.status === 403) {
+                // not authenticated — redirect to login
+                window.location.href = '/accounts/login/?next=' + encodeURIComponent(window.location.pathname);
+                return Promise.reject('redirecting to login');
+            }
+            if (!response.ok) {
+                return response.text().then(function(text){
+                    throw new Error('Like request failed: ' + response.status + ' ' + text);
+                });
+            }
+            return response.json();
+        }).then(function(data){
+            // Update UI with server truth
+            if (data && typeof data.likes_count !== 'undefined') {
+                if (countSpan) countSpan.textContent = data.likes_count;
+                btn.classList.toggle('liked', !!data.liked);
+                btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+            }
+        }).catch(function(err){
+            // Revert optimistic UI on error (if request failed)
+            if (countSpan) countSpan.textContent = prevCount;
+            btn.classList.toggle('liked', wasLiked);
+            btn.setAttribute('aria-pressed', wasLiked ? 'true' : 'false');
+            // swallow error silently or log
+            console.warn('Like request failed', err);
+        });
+    }
+
+    // Initialize listeners once DOM is ready
+    document.addEventListener('DOMContentLoaded', function(){
+        document.addEventListener('click', handleLikeClick, true); // capture to handle early
+        connectSocket();
+    });
+
+    // Close socket on unload
+    window.addEventListener('beforeunload', function(){
+        try { if (socket) socket.close(); } catch(e) {}
+    });
+})();
+</script>
+{% endblock %}

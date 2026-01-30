@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .page-container {
+        max-width: 1100px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        margin: 0 0 1rem 0;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 50%, #FF9900 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        color: #666;
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .section-block {
+        background: white;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border-radius: 1.5rem;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-block h2 {
+        font-size: 1.8rem;
+        color: #0066CC;
+        margin: 0 0 1.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-block p {
+        color: #555;
+        line-height: 1.8;
+        margin: 0 0 1rem 0;
+    }
+
+    .section-block p:last-child {
+        margin-bottom: 0;
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .member-card {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+        padding: 2rem;
+        border-radius: 1.25rem;
+        text-align: center;
+        border: 1px solid rgba(0, 102, 204, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .member-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 102, 204, 0.15);
+        border-color: rgba(0, 102, 204, 0.3);
+    }
+
+    .member-avatar {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+        font-weight: bold;
+    }
+
+    .member-card h3 {
+        font-size: 1.3rem;
+        color: #333;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .member-card p {
+        color: #FF9900;
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .timeline {
+        position: relative;
+        padding: 2rem 0;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        position: relative;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 25px;
+        top: 60px;
+        width: 2px;
+        height: calc(100% + 10px);
+        background: linear-gradient(180deg, #0066CC 0%, #FF9900 100%);
+    }
+
+    .timeline-item:last-child::before {
+        display: none;
+    }
+
+    .timeline-dot {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #0066CC 0%, #004099 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .timeline-content {
+        flex: 1;
+        padding-top: 0.5rem;
+    }
+
+    .timeline-content h3 {
+        font-size: 1.2rem;
+        color: #333;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .timeline-content p {
+        color: #666;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .highlight-box {
+        background: linear-gradient(135deg, rgba(255, 153, 0, 0.1) 0%, rgba(0, 102, 204, 0.1) 100%);
+        padding: 2rem;
+        border-left: 4px solid #FF9900;
+        border-radius: 0.5rem;
+        margin: 2rem 0;
+    }
+
+    .highlight-box strong {
+        color: #0066CC;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .page-container {
+            margin: 2rem auto;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .page-header p {
+            font-size: 1rem;
+        }
+
+        .section-block {
+            padding: 1.5rem;
+        }
+
+        .section-block h2 {
+            font-size: 1.4rem;
+        }
+
+        .team-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .timeline-item {
+            gap: 1.5rem;
+        }
+
+        .timeline-dot {
+            width: 45px;
+            height: 45px;
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .section-block {
+            padding: 1.25rem;
+        }
+
+        .section-block h2 {
+            font-size: 1.2rem;
+        }
+
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            font-size: 2rem;
+        }
+
+        .timeline-item {
+            gap: 1rem;
+        }
+
+        .timeline-dot {
+            width: 40px;
+            height: 40px;
+            font-size: 0.8rem;
+        }
+
+        .timeline-content h3 {
+            font-size: 1.05rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>À propos de PolyCoeur</h1>
+        <p>Connecter les étudiants passionnés avec des opportunités de bénévolat et créer un impact positif dans notre communauté.</p>
+    </div>
+
+    <!-- Mission Section -->
+    <div class="section-block">
+        <h2>🎯 Notre Mission</h2>
+        <p>
+            PolyCoeur vise à connecter les étudiants de Polytechnique avec des opportunités de bénévolat et à promouvoir un esprit de solidarité au sein de la communauté étudiante. Nous croyons que l'engagement social est essentiel pour former des citoyens responsables et impactants.
+        </p>
+        <div class="highlight-box">
+            <p><strong>Notre vision :</strong> Créer une communauté d'étudiants engagés qui utilise leurs talents et leur énergie pour transformer la société et aider ceux dans le besoin.</p>
+        </div>
+    </div>
+
+    <!-- Histoire Section -->
+    <div class="section-block">
+        <h2>📖 Notre Histoire</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot">2024</div>
+                <div class="timeline-content">
+                    <h3>La Fondation</h3>
+                    <p>Fondée par un groupe d'étudiants passionnés, PolyCoeur a commencé comme une initiative locale pour promouvoir le bénévolat à Polytechnique.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot">2024</div>
+                <div class="timeline-content">
+                    <h3>Croissance Rapide</h3>
+                    <p>En quelques mois, PolyCoeur a rapidement grandi, attirant des dizaines de bénévoles engagés et établissant des partenariats avec des organisations locales.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot">2025</div>
+                <div class="timeline-content">
+                    <h3>Impact Démontré</h3>
+                    <p>Nous avons organisé des dizaines d'événements et d'initiatives ayant un impact positif mesurable sur notre communauté, touchant des centaines de personnes.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot">Auj.</div>
+                <div class="timeline-content">
+                    <h3>Vers le Futur</h3>
+                    <p>Aujourd'hui, PolyCoeur continue à grandir et à innover, restant une plateforme essentielle pour le bénévolat à Polytechnique.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="section-block">
+        <h2>👥 Notre Équipe</h2>
+        <p>Notre équipe est composée d'étudiants dévoués de Polytechnique, chacun apportant ses compétences uniques pour faire de PolyCoeur un succès. Nous travaillons en étroite collaboration avec des organisations locales pour maximiser notre impact.</p>
+        
+        <div class="team-grid">
+            <div class="member-card">
+                <div class="member-avatar">MJ</div>
+                <h3>Miyanda LOÏC</h3>
+                <p>Fondateur & Président</p>
+            </div>
+            <div class="member-card">
+                <div class="member-avatar">TJ</div>
+                <h3>LOÏC</h3>
+                <p>Responsable Partenariats</p>
+            </div>
+            <div class="member-card">
+                <div class="member-avatar">JC</div>
+                <h3>JUNIOR C</h3>
+                <p>Coordinateur Événements</p>
+            </div>
+            <div class="member-card">
+                <div class="member-avatar">SB</div>
+                <h3>S B</h3>
+                <p>Responsable Communication</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Values Section -->
+    <div class="section-block">
+        <h2>💡 Nos Valeurs</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+            <div style="padding: 1.5rem; background: rgba(0, 102, 204, 0.05); border-radius: 1rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">🤝</div>
+                <h3 style="color: #0066CC; margin: 0 0 0.5rem 0;">Solidarité</h3>
+                <p style="margin: 0; color: #666; font-size: 0.9rem;">Entraide et support mutuel au sein de notre communauté.</p>
+            </div>
+            <div style="padding: 1.5rem; background: rgba(255, 153, 0, 0.05); border-radius: 1rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">🚀</div>
+                <h3 style="color: #FF9900; margin: 0 0 0.5rem 0;">Innovation</h3>
+                <p style="margin: 0; color: #666; font-size: 0.9rem;">Approches créatives pour un impact durable.</p>
+            </div>
+            <div style="padding: 1.5rem; background: rgba(0, 102, 204, 0.05); border-radius: 1rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">🎯</div>
+                <h3 style="color: #0066CC; margin: 0 0 0.5rem 0;">Excellence</h3>
+                <p style="margin: 0; color: #666; font-size: 0.9rem;">Qualité et rigueur dans chaque initiative.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
