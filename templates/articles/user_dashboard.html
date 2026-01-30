@@ -115,6 +115,10 @@
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
         border: 1px solid #e0e0e0;
         transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        min-height: 140px;
     }
 
     .card:hover {
@@ -162,10 +166,60 @@
     .chart-wrapper {
         position: relative;
         height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        overflow: hidden;
     }
 
     .chart-card.small .chart-wrapper {
         height: 200px;
+    }
+
+    /* Ensure canvas elements don't overflow */
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Action cards styling */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    .action-card {
+        padding: 1.5rem;
+        background: rgba(0, 102, 204, 0.03);
+        border-radius: 0.8rem;
+        border-left: 4px solid #0066CC;
+    }
+
+    .action-card h5 {
+        margin: 0 0 0.75rem 0;
+        color: #0066CC;
+        font-weight: 600;
+    }
+
+    .action-card ul {
+        margin: 0;
+        padding-left: 1.5rem;
+        line-height: 2;
+    }
+
+    .action-card a {
+        color: #0066CC;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .action-card a:hover {
+        text-decoration: underline;
+        color: #004099;
     }
 
     /* Enhanced Styling for Specific Sections */
@@ -179,6 +233,23 @@
         grid-template-columns: 1fr 1fr;
         gap: 2rem;
         align-items: center;
+    }
+
+    .status-distribution > div:last-child {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .status-distribution > div:last-child > div {
+        width: 100%;
+        max-width: 250px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .status-labels {
@@ -395,9 +466,7 @@
         .approval-time-value {
             font-size: 2.5rem;
         }
-    }
 
-    @media (max-width: 768px) {
         .dashboard-page {
             padding: 1rem;
         }
@@ -421,10 +490,36 @@
 
         .charts {
             grid-template-columns: 1fr;
+            gap: 1rem;
         }
 
         .chart-wrapper {
             height: 250px;
+        }
+
+        .status-distribution > div:last-child > div {
+            max-width: 200px;
+        }
+
+        .status-labels {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .status-item {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+        }
+
+        .approval-time-display {
+            grid-column: 1 / -1;
         }
     }
   </style>
@@ -509,19 +604,15 @@
   </section>
 
   <section class="charts">
-    <div class="chart-card">
+    <div class="chart-card" style="grid-column: 1 / -1;">
       <h4>📉 Mes soumissions</h4>
       <div class="chart-wrapper"><canvas id="userChart"></canvas></div>
-    </div>
-    <div class="chart-card small">
-      <h4>🎯 Répartition par statut</h4>
-      <div class="chart-wrapper small"><canvas id="userStatusChart"></canvas></div>
     </div>
   </section>
 
   <!-- Additional charts row -->
   <section class="charts">
-    <!-- Status Distribution with Labels -->
+    <!-- Status Distribution with Labels & Chart -->
     <div class="status-distribution">
       <div>
         <h4 style="margin: 0 0 1rem 0; font-size: 1rem; color: #0066CC; font-weight: 700;">🎯 Répartition par statut</h4>
@@ -543,8 +634,8 @@
           </div>
         </div>
       </div>
-      <div style="display: flex; align-items: center; justify-content: center;">
-        <div style="width: 200px; height: 200px;"><canvas id="userStatusChart"></canvas></div>
+      <div style="display: flex; align-items: center; justify-content: center; position: relative;">
+        <div style="width: 200px; height: 200px; min-width: 200px;"><canvas id="userStatusChart"></canvas></div>
       </div>
     </div>
 
@@ -591,26 +682,26 @@
   <section class="cards-grid">
     <div class="card" style="grid-column: 1 / -1;">
       <div class="card-title">💡 Actions Rapides & Conseils</div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 1rem;">
-        <div>
-          <h5 style="margin: 0 0 0.75rem 0; color: #0066CC; font-weight: 600;">✨ Mes Actions</h5>
-          <ul style="margin: 0; padding-left: 1.5rem; line-height: 2;">
-            <li><a href="{% url 'articles:submit_article' %}" style="color: #0066CC; text-decoration: none; font-weight: 500;">➕ Soumettre un article</a></li>
-            <li><a href="{% url 'articles:submission_list' %}" style="color: #0066CC; text-decoration: none; font-weight: 500;">📋 Mes soumissions</a></li>
-            <li><a href="{% url 'articles:article_list' %}" style="color: #0066CC; text-decoration: none; font-weight: 500;">📖 Tous les articles</a></li>
-            <li><a href="{% url 'accounts:profile' %}" style="color: #0066CC; text-decoration: none; font-weight: 500;">👤 Mon profil</a></li>
+      <div class="action-grid">
+        <div class="action-card">
+          <h5>✨ Mes Actions</h5>
+          <ul>
+            <li><a href="{% url 'articles:submit_article' %}">➕ Soumettre un article</a></li>
+            <li><a href="{% url 'articles:submission_list' %}">📋 Mes soumissions</a></li>
+            <li><a href="{% url 'articles:article_list' %}">📖 Tous les articles</a></li>
+            <li><a href="{% url 'accounts:profile' %}">👤 Mon profil</a></li>
           </ul>
         </div>
-        <div>
-          <h5 style="margin: 0 0 0.75rem 0; color: #0066CC; font-weight: 600;">🎯 Performances</h5>
+        <div class="action-card">
+          <h5>🎯 Performances</h5>
           <p style="margin: 0; line-height: 1.8;">
             <strong>Taux de succès:</strong> <span id="userSuccessRate" style="color: #0066CC; font-weight: 700;">-</span>%<br>
             <strong>Temps moyen:</strong> <span id="userAvgApprovalTime" style="color: #0066CC; font-weight: 700;">-</span> jours<br>
             <strong>Catégorie top:</strong> <span id="userTopCategory" style="color: #0066CC; font-weight: 700;">-</span>
           </p>
         </div>
-        <div>
-          <h5 style="margin: 0 0 0.75rem 0; color: #0066CC; font-weight: 600;">💬 Conseils</h5>
+        <div class="action-card">
+          <h5>💬 Conseils</h5>
           <p style="margin: 0; line-height: 1.8; color: #666; font-size: 0.95rem;">
             ✓ Vérifiez régulièrement vos articles en attente<br>
             ✓ Utilisez des titres clairs et descriptifs<br>
@@ -626,7 +717,7 @@
 </div>
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   {% comment %} <script src="{% static 'js/dashboard-charts.js' %}"></script> {% endcomment %}
 <script>
 (() => {
@@ -652,6 +743,26 @@
   let userTopCategoriesChart = null;
   let userApprovalTimeChart = null;
 
+  // Destroy all charts on refresh
+  function destroyAllCharts() {
+    if (mainChart) {
+      mainChart.destroy();
+      mainChart = null;
+    }
+    if (statusChart) {
+      statusChart.destroy();
+      statusChart = null;
+    }
+    if (userTopCategoriesChart) {
+      userTopCategoriesChart.destroy();
+      userTopCategoriesChart = null;
+    }
+    if (userApprovalTimeChart) {
+      userApprovalTimeChart.destroy();
+      userApprovalTimeChart = null;
+    }
+  }
+
   function getTrendArrow(trend) {
     if (trend === 'up') return '📈 Hausse';
     if (trend === 'down') return '📉 Baisse';
@@ -665,6 +776,7 @@
   }
 
   function fetchAndRender(days) {
+    destroyAllCharts();
     fetch('{% url "articles:user_dashboard_data" %}?days=' + days)
       .then(r => r.json())
       .then(payload => {
@@ -683,12 +795,9 @@
         document.getElementById('approvedTrend').style.color = getTrendColor(payload.trend);
 
         // Line chart with animation
-        const ctx = document.getElementById('userChart').getContext('2d');
-        if (mainChart) {
-          mainChart.data.labels = labels;
-          mainChart.data.datasets[0].data = data;
-          mainChart.update('active');
-        } else {
+        const canvasMain = document.getElementById('userChart');
+        if (canvasMain) {
+          const ctx = canvasMain.getContext('2d');
           mainChart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -731,25 +840,28 @@
           }
         });
         
-        const ctx2 = document.getElementById('userStatusChart');
-        if (ctx2) {
-          if (statusChart) {
-            statusChart.data.labels = statusLabels;
-            statusChart.data.datasets[0].data = statusData;
-            statusChart.update('active');
-          } else {
-            statusChart = new Chart(ctx2, {
-              type: 'doughnut',
-              data: {
-                labels: statusLabels,
-                datasets: [{
-                  data: statusData,
-                  backgroundColor: ['#ffc107', '#28a745', '#dc3545']
-                }]
-              },
-              options: { responsive: true, maintainAspectRatio: false }
-            });
-          }
+        const canvasStatus = document.getElementById('userStatusChart');
+        if (canvasStatus) {
+          const ctx2 = canvasStatus.getContext('2d');
+          statusChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+              labels: statusLabels,
+              datasets: [{
+                data: statusData,
+                backgroundColor: ['#ffc107', '#28a745', '#dc3545']
+              }]
+            },
+            options: { 
+              responsive: true, 
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom'
+                }
+              }
+            }
+          });
         }
 
         // user top categories
@@ -770,35 +882,6 @@
               categoryBar.innerHTML = `\n                <div class="category-name">${label}</div>\n                <div class="category-bar-progress">\n                  <div class="category-bar-fill" style="width: ${percentage}%">${count}</div>\n                </div>\n                <div class="category-count">${count}</div>\n              `;
               topCategoriesContainer.appendChild(categoryBar);
             });
-
-            // Ensure there is a canvas for the chart (append if missing)
-            let chartCanvas = document.getElementById('userTopCategoriesChart');
-            if (!chartCanvas) {
-              chartCanvas = document.createElement('canvas');
-              chartCanvas.id = 'userTopCategoriesChart';
-              chartCanvas.style.width = '100%';
-              chartCanvas.style.height = '220px';
-              // create a wrapper under the bars
-              const wrapper = document.createElement('div');
-              wrapper.style.marginTop = '1rem';
-              wrapper.appendChild(chartCanvas);
-              topCategoriesContainer.parentNode.appendChild(wrapper);
-            }
-
-            const ctx3 = chartCanvas.getContext ? chartCanvas.getContext('2d') : null;
-            if (ctx3) {
-              if (userTopCategoriesChart) {
-                userTopCategoriesChart.data.labels = labels;
-                userTopCategoriesChart.data.datasets[0].data = data;
-                userTopCategoriesChart.update('active');
-              } else {
-                userTopCategoriesChart = new Chart(ctx3, { 
-                  type:'bar', 
-                  data:{ labels, datasets:[{ data, backgroundColor: labels.map((_,i)=>['#4dc9f6','#506bf6','#8bd346','#ffc107','#ff6384','#36a2eb'][i%6]) }] }, 
-                  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } } 
-                });
-              }
-            }
           }
         }
 
@@ -813,42 +896,6 @@
             const approvalTimeDaysEl = document.getElementById('approvalTimeDays');
             if (approvalTimeDaysEl) {
               approvalTimeDaysEl.textContent = avgApprovalTime;
-            }
-          }
-          
-          // Ensure a canvas exists inside the approval-time display for a small sparkline
-          let approvalCanvas = document.getElementById('userApprovalTimeChart');
-          if (!approvalCanvas) {
-            const approvalContainer = document.querySelector('.approval-time-display');
-            if (approvalContainer) {
-              approvalCanvas = document.createElement('canvas');
-              approvalCanvas.id = 'userApprovalTimeChart';
-              approvalCanvas.style.width = '100%';
-              approvalCanvas.style.height = '120px';
-              approvalContainer.appendChild(approvalCanvas);
-            }
-          }
-          const ctx4 = approvalCanvas && approvalCanvas.getContext ? approvalCanvas.getContext('2d') : null;
-          if (ctx4) {
-            if (userApprovalTimeChart) {
-              userApprovalTimeChart.data.labels = atLabels;
-              userApprovalTimeChart.data.datasets[0].data = atData;
-              userApprovalTimeChart.update('active');
-            } else {
-              userApprovalTimeChart = new Chart(ctx4, { 
-                type:'line', 
-                data:{
-                  labels:atLabels, 
-                  datasets:[{
-                    label:'Temps (j)',
-                    data:atData,
-                    borderColor:'#ffc107',
-                    backgroundColor:'rgba(255,193,7,0.06)',
-                    tension:0.3
-                  }]
-                }, 
-                options:{responsive:true, maintainAspectRatio:false} 
-              });
             }
           }
         }
