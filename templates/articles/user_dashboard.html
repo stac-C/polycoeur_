@@ -141,6 +141,43 @@
         color: #0066CC;
     }
 
+    .performance-metric {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        text-align: center;
+        border: 1px solid #ddd;
+        transition: all 0.3s ease;
+    }
+
+    .performance-metric:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 102, 204, 0.15);
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        color: #666;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0066CC;
+        line-height: 1;
+    }
+
+    .metric-unit {
+        font-size: 0.85rem;
+        color: #999;
+        margin-top: 0.25rem;
+        font-weight: 500;
+    }
+
     .charts {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -177,13 +214,11 @@
         height: 200px;
     }
 
-    /* Ensure canvas elements don't overflow */
     canvas {
         max-width: 100%;
         height: auto;
     }
 
-    /* Action cards styling */
     .action-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -222,7 +257,7 @@
         color: #004099;
     }
 
-    /* Enhanced Styling for Specific Sections */
+    /* === STATUS DISTRIBUTION === */
     .status-distribution {
         background: white;
         padding: 1.5rem;
@@ -291,6 +326,7 @@
         color: #0066CC;
     }
 
+    /* === TOP CATEGORIES === */
     .top-categories-list {
         display: flex;
         flex-direction: column;
@@ -340,6 +376,7 @@
         color: #0066CC;
     }
 
+    /* === APPROVAL TIME DISPLAY === */
     .approval-time-display {
         background: linear-gradient(135deg, #fff3cd 0%, #ffe8b6 100%);
         padding: 2rem;
@@ -376,6 +413,45 @@
         margin-top: 1rem;
     }
 
+    /* === GAUGE STYLING === */
+    .gauge-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    /* === METRIC CARD === */
+    .metric-card {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05) 0%, rgba(255, 153, 0, 0.05) 100%);
+        padding: 1.5rem;
+        border-radius: 0.8rem;
+        border-left: 4px solid #0066CC;
+        text-align: center;
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        color: #666;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0066CC;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-unit {
+        font-size: 0.85rem;
+        color: #999;
+    }
+
+    /* === RECENT ACTIVITY === */
     .activity-item {
         padding: 0.8rem;
         border-bottom: 1px solid #e0e0e0;
@@ -411,6 +487,7 @@
         font-size: 0.85rem;
     }
 
+    /* === APPROVED ARTICLES === */
     .approved-article-item {
         padding: 1rem;
         background: linear-gradient(135deg, rgba(40, 167, 69, 0.05) 0%, rgba(0, 102, 204, 0.05) 100%);
@@ -570,6 +647,7 @@
     </div>
   </div>
 
+  <!-- KPI Cards - Ligne 1 -->
   <section class="cards-grid">
     <div class="card">
       <div class="card-title">📤 Total soumissions</div>
@@ -584,25 +662,60 @@
     <div class="card">
       <div class="card-title">❌ Rejetés</div>
       <div class="card-value" id="rejectedSubCount">{{ rejected }}</div>
-      <div class="stat-indicator" id="rejectedTrend"></div>
+      <div class="stat-indicator">Rejections</div>
     </div>
     <div class="card">
       <div class="card-title">⏳ En attente</div>
       <div class="card-value" id="pendingSubCount">{{ pending }}</div>
-      <div class="stat-indicator" id="pendingTrend"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">📊 Moyenne/jour</div>
-      <div class="card-value" id="avgSubUser">-</div>
-      <div class="stat-indicator">Période</div>
-    </div>
-    <div class="card">
-      <div class="card-title">🎯 Taux de succès</div>
-      <div class="card-value" id="successRate">-</div>
-      <div class="stat-indicator">Approuvés / Total</div>
+      <div class="stat-indicator">En cours</div>
     </div>
   </section>
 
+  <!-- Metrics Row -->
+  <section class="charts">
+    <!-- Taux de succès - Gauge/Jauge Circulaire -->
+    <div class="chart-card">
+      <h4>🎯 Taux de succès</h4>
+      <div style="display: flex; align-items: center; gap: 2rem; padding: 1rem 0;">
+        <div style="flex: 1; text-align: center;">
+          <canvas id="successRateGauge" style="max-width: 180px; height: 180px;"></canvas>
+        </div>
+        <div style="flex: 1;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: #0066CC; margin-bottom: 0.5rem;">
+            <span id="successRatePercent">-</span>%
+          </div>
+          <div style="color: #666; font-size: 0.95rem; line-height: 1.8;">
+            <div><strong>Approuvés:</strong> <span id="successRateApproved">0</span></div>
+            <div><strong>Total:</strong> <span id="successRateTotal">0</span></div>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+              <strong>Tendance:</strong> <span id="successRateTrend">➡️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moyenne par jour + Tendance -->
+    <div class="chart-card">
+      <h4>📊 Moyenne & Tendance</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 1rem 0;">
+        <div style="text-align: center;">
+          <div style="font-size: 1rem; color: #666; margin-bottom: 0.5rem;">Moyenne/jour</div>
+          <div style="font-size: 2rem; font-weight: 800; color: #28a745; margin-bottom: 0.5rem;">
+            <span id="avgPerDay">-</span>
+          </div>
+          <div style="font-size: 0.85rem; color: #999;">Période sélectionnée</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1rem; color: #666; margin-bottom: 0.5rem;">Tendance</div>
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;" id="trendEmoji">➡️</div>
+          <div style="font-size: 0.95rem; font-weight: 600; color: #333;" id="trendText">Stable</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Line Chart -->
   <section class="charts">
     <div class="chart-card" style="grid-column: 1 / -1;">
       <h4>📉 Mes soumissions</h4>
@@ -610,9 +723,9 @@
     </div>
   </section>
 
-  <!-- Additional charts row -->
+  <!-- Status Distribution + Top Categories -->
   <section class="charts">
-    <!-- Status Distribution with Labels & Chart -->
+    <!-- Status Distribution -->
     <div class="status-distribution">
       <div>
         <h4 style="margin: 0 0 1rem 0; font-size: 1rem; color: #0066CC; font-weight: 700;">🎯 Répartition par statut</h4>
@@ -634,8 +747,8 @@
           </div>
         </div>
       </div>
-      <div style="display: flex; align-items: center; justify-content: center; position: relative;">
-        <div style="width: 200px; height: 200px; min-width: 200px;"><canvas id="userStatusChart"></canvas></div>
+      <div style="display: flex; align-items: center; justify-content: center;">
+        <div style="width: 200px; height: 200px;"><canvas id="userStatusChart"></canvas></div>
       </div>
     </div>
 
@@ -648,60 +761,74 @@
     </div>
   </section>
 
-  <!-- Approval Time & Recent Activity Row -->
+  <!-- Approval Time + Recent Activity -->
   <section class="charts">
     <!-- Approval Time Display -->
     <div class="approval-time-display">
       <h3>⏱️ Temps moyen d'attente</h3>
       <div class="approval-time-value" id="approvalTimeDays">-</div>
       <div class="approval-time-unit">jours</div>
-      <div class="approval-time-hint" id="approvalTimeHint">À partir de vos articles approuvés</div>
+      <div class="approval-time-hint">À partir de vos articles approuvés</div>
     </div>
 
     <!-- Recent Activity -->
     <div class="chart-card">
       <h4>🔔 Activité récente</h4>
-      <div id="userRecentActivity" style="max-height: 300px; overflow-y: auto; padding-top: 0.5rem;">
+      <div id="userRecentActivity" style="max-height: 300px; overflow-y: auto;">
         <em style="color: #999;">Aucune activité pour le moment.</em>
       </div>
     </div>
   </section>
 
-  <script id="userMonthlyData" type="application/json">{{ user_monthly_json|default:'[]'|safe }}</script>
-
-  <!-- Additional Sections -->
+  <!-- Approved Articles -->
   <section class="cards-grid" style="margin-top: 2rem;">
     <div class="card" style="grid-column: 1 / -1;">
       <div class="card-title">📚 Mes articles approuvés</div>
-      <div id="userApprovedArticles" style="max-height: 400px; overflow-y: auto; padding-top: 0.5rem;">
+      <div id="userApprovedArticles" style="max-height: 400px; overflow-y: auto;">
         <em style="color: #999;">Aucun article approuvé pour le moment.</em>
       </div>
     </div>
   </section>
 
-  <section class="cards-grid">
-    <div class="card" style="grid-column: 1 / -1;">
-      <div class="card-title">💡 Actions Rapides & Conseils</div>
-      <div class="action-grid">
+  <!-- Performances Détaillées -->
+  <section class="charts">
+    <div class="chart-card" style="grid-column: 1 / 3;">
+      <h4>🎯 Performances</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.5rem 0;">
+        <div class="performance-metric">
+          <div class="metric-label">📈 Taux de succès</div>
+          <div class="metric-value" id="userSuccessRate">-</div>
+          <div class="metric-unit">%</div>
+        </div>
+        <div class="performance-metric">
+          <div class="metric-label">⏱️ Temps moyen</div>
+          <div class="metric-value" id="userAvgApprovalTime">-</div>
+          <div class="metric-unit">jours</div>
+        </div>
+      </div>
+      <div style="padding-top: 1.5rem; border-top: 1px solid #eee;">
+        <div class="metric-label">🏆 Catégorie favorite</div>
+        <div style="font-size: 1.3rem; font-weight: 700; color: #0066CC; margin-top: 0.5rem;">
+          <span id="userTopCategory">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions & Tips -->
+    <div class="chart-card" style="grid-column: 1 / 3;">
+      <h4>💡 Actions Rapides & Conseils</h4>
+      <div class="action-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1rem 0;">
         <div class="action-card">
-          <h5>✨ Mes Actions</h5>
-          <ul>
-            <li><a href="{% url 'articles:submit_article' %}">➕ Soumettre un article</a></li>
-            <li><a href="{% url 'articles:submission_list' %}">📋 Mes soumissions</a></li>
-            <li><a href="{% url 'articles:article_list' %}">📖 Tous les articles</a></li>
-            <li><a href="{% url 'accounts:profile' %}">👤 Mon profil</a></li>
+          <h5 style="margin-top: 0; margin-bottom: 1rem; color: #0066CC;">✨ Mes Actions</h5>
+          <ul style="margin: 0; padding-left: 1.5rem; list-style: none;">
+            <li style="margin: 0.5rem 0;"><a href="{% url 'articles:submit_article' %}">➕ Soumettre un article</a></li>
+            <li style="margin: 0.5rem 0;"><a href="{% url 'articles:submission_list' %}">📋 Mes soumissions</a></li>
+            <li style="margin: 0.5rem 0;"><a href="{% url 'articles:article_list' %}">📖 Tous les articles</a></li>
+            <li style="margin: 0.5rem 0;"><a href="{% url 'accounts:profile' %}">👤 Mon profil</a></li>
           </ul>
         </div>
         <div class="action-card">
-          <h5>🎯 Performances</h5>
-          <p style="margin: 0; line-height: 1.8;">
-            <strong>Taux de succès:</strong> <span id="userSuccessRate" style="color: #0066CC; font-weight: 700;">-</span>%<br>
-            <strong>Temps moyen:</strong> <span id="userAvgApprovalTime" style="color: #0066CC; font-weight: 700;">-</span> jours<br>
-            <strong>Catégorie top:</strong> <span id="userTopCategory" style="color: #0066CC; font-weight: 700;">-</span>
-          </p>
-        </div>
-        <div class="action-card">
-          <h5>💬 Conseils</h5>
+          <h5 style="margin-top: 0; margin-bottom: 1rem; color: #0066CC;">💬 Conseils</h5>
           <p style="margin: 0; line-height: 1.8; color: #666; font-size: 0.95rem;">
             ✓ Vérifiez régulièrement vos articles en attente<br>
             ✓ Utilisez des titres clairs et descriptifs<br>
@@ -712,16 +839,16 @@
       </div>
     </div>
   </section>
+
+  <script id="userMonthlyData" type="application/json">{{ user_monthly_json|default:'[]'|safe }}</script>
 </div>
 {% endblock %}
-</div>
 
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-  {% comment %} <script src="{% static 'js/dashboard-charts.js' %}"></script> {% endcomment %}
 <script>
 (() => {
-  // Dark mode
+  // Theme management
   const themeToggle = document.getElementById('themeToggleUser');
   const theme = localStorage.getItem('theme') || 'light';
   document.documentElement.setAttribute('data-theme', theme);
@@ -739,28 +866,13 @@
   const autoRefreshSelect = document.getElementById('autoRefreshUser');
   let mainChart = null;
   let statusChart = null;
+  let successRateGaugeChart = null;
   let autoRefreshTimer = null;
-  let userTopCategoriesChart = null;
-  let userApprovalTimeChart = null;
 
-  // Destroy all charts on refresh
   function destroyAllCharts() {
-    if (mainChart) {
-      mainChart.destroy();
-      mainChart = null;
-    }
-    if (statusChart) {
-      statusChart.destroy();
-      statusChart = null;
-    }
-    if (userTopCategoriesChart) {
-      userTopCategoriesChart.destroy();
-      userTopCategoriesChart = null;
-    }
-    if (userApprovalTimeChart) {
-      userApprovalTimeChart.destroy();
-      userApprovalTimeChart = null;
-    }
+    if (mainChart) { mainChart.destroy(); mainChart = null; }
+    if (statusChart) { statusChart.destroy(); statusChart = null; }
+    if (successRateGaugeChart) { successRateGaugeChart.destroy(); successRateGaugeChart = null; }
   }
 
   function getTrendArrow(trend) {
@@ -769,10 +881,75 @@
     return '➡️ Stable';
   }
 
+  function getTrendEmoji(trend) {
+    if (trend === 'up') return '📈';
+    if (trend === 'down') return '📉';
+    return '➡️';
+  }
+
   function getTrendColor(trend) {
     if (trend === 'up') return '#28a745';
     if (trend === 'down') return '#dc3545';
     return '#6c757d';
+  }
+
+  function formatDate(isoDate) {
+    try {
+      const date = new Date(isoDate);
+      return date.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (e) {
+      return isoDate;
+    }
+  }
+
+  function createGaugeChart(elementId, percentage) {
+    const ctx = document.getElementById(elementId)?.getContext('2d');
+    if (!ctx) return null;
+
+    const gaugeChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [percentage, 100 - percentage],
+          backgroundColor: [
+            percentage >= 70 ? '#28a745' : (percentage >= 50 ? '#ffc107' : '#dc3545'),
+            '#e0e0e0'
+          ],
+          borderColor: ['white', 'white'],
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '75%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        }
+      },
+      plugins: [{
+        id: 'textCenter',
+        beforeDatasetsDraw(chart) {
+          const { width, height, ctx } = chart;
+          ctx.restore();
+          
+          const fontSize = (height / 200).toFixed(2);
+          ctx.font = `bold ${fontSize}em sans-serif`;
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#0066CC';
+          
+          const text = `${percentage}%`;
+          const textX = Math.round((width - ctx.measureText(text).width) / 2);
+          const textY = height / 2 - parseInt(ctx.font) / 2;
+          
+          ctx.fillText(text, textX, textY);
+          ctx.save();
+        }
+      }]
+    });
+
+    return gaugeChart;
   }
 
   function fetchAndRender(days) {
@@ -780,54 +957,81 @@
     fetch('{% url "articles:user_dashboard_data" %}?days=' + days)
       .then(r => r.json())
       .then(payload => {
-        const labels = payload.dates;
-        const data = (payload.counts || []).map(v => Number(v) || 0);
-
-        // Update KPI indicators
-        document.getElementById('avgSubUser').textContent = payload.average;
+        // === UPDATE KPI CARDS ===
+        document.getElementById('totalSubCount').textContent = payload.total;
+        document.getElementById('approvedSubCount').textContent = payload.status['Approuvé'] || 0;
+        document.getElementById('rejectedSubCount').textContent = payload.status['Rejeté'] || 0;
+        document.getElementById('pendingSubCount').textContent = payload.status['En attente'] || 0;
         
-        const total = payload.total || 0;
+        // === TAUX DE SUCCÈS - Gauge Chart ===
         const approved = payload.status['Approuvé'] || 0;
+        const total = payload.total || 0;
         const successRate = total > 0 ? Math.round((approved / total) * 100) : 0;
-        document.getElementById('successRate').textContent = successRate + '%';
         
-        document.getElementById('approvedTrend').textContent = getTrendArrow(payload.trend);
-        document.getElementById('approvedTrend').style.color = getTrendColor(payload.trend);
+        document.getElementById('successRatePercent').textContent = successRate;
+        document.getElementById('successRateApproved').textContent = approved;
+        document.getElementById('successRateTotal').textContent = total;
+        
+        // Couleur de la tendance
+        const trendColor = getTrendColor(payload.trend);
+        document.getElementById('successRateTrend').textContent = getTrendArrow(payload.trend);
+        document.getElementById('successRateTrend').style.color = trendColor;
+        
+        // Créer la jauge
+        successRateGaugeChart = createGaugeChart('successRateGauge', successRate);
 
-        // Line chart with animation
+        // === MOYENNE & TENDANCE ===
+        document.getElementById('avgPerDay').textContent = payload.average;
+        document.getElementById('trendEmoji').textContent = getTrendEmoji(payload.trend);
+        document.getElementById('trendText').textContent = getTrendArrow(payload.trend);
+        document.getElementById('trendText').style.color = trendColor;
+
+        // === MAIN LINE CHART - Mes soumissions ===
         const canvasMain = document.getElementById('userChart');
         if (canvasMain) {
           const ctx = canvasMain.getContext('2d');
           mainChart = new Chart(ctx, {
             type: 'line',
             data: {
-              labels,
+              labels: payload.dates,
               datasets: [{
                 label: 'Soumissions',
-                data,
+                data: payload.counts,
                 borderColor: '#007bff',
                 backgroundColor: 'rgba(0, 123, 255, 0.08)',
                 fill: true,
                 tension: 0.4,
                 pointRadius: 4,
                 pointBackgroundColor: '#007bff',
+                pointHoverRadius: 6,
               }]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+              plugins: { 
+                legend: { display: true, position: 'top' },
+                filler: { propagate: true }
+              },
+              scales: { 
+                y: { 
+                  beginAtZero: true, 
+                  ticks: { stepSize: Math.max(1, Math.ceil(Math.max(...payload.counts) / 5)) },
+                  title: { display: true, text: 'Nombre de soumissions' }
+                },
+                x: {
+                  title: { display: true, text: 'Date' }
+                }
+              },
               animation: { duration: 500 }
             }
           });
         }
 
-        // Doughnut chart
+        // === STATUS DISTRIBUTION PIE CHART ===
         const statusLabels = Object.keys(payload.status);
-        const statusData = Object.values(payload.status).map(v => Number(v) || 0);
+        const statusData = Object.values(payload.status);
         
-        // Update status counts in the new styled display
         const statusMap = {
           'En attente': 'pending',
           'Approuvé': 'approved',
@@ -855,79 +1059,69 @@
             options: { 
               responsive: true, 
               maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  position: 'bottom'
-                }
-              }
+              plugins: { legend: { position: 'bottom' } }
             }
           });
         }
 
-        // user top categories
-        if (payload.top_categories) {
-          const labels = payload.top_categories.map(c=>c.name);
-          const data = payload.top_categories.map(c=>c.count);
+        // === TOP CATEGORIES ===
+        const topCategoriesContainer = document.getElementById('topCategoriesContainer');
+        if (topCategoriesContainer && payload.top_categories && payload.top_categories.length > 0) {
+          topCategoriesContainer.innerHTML = '';
+          const maxCount = Math.max(...payload.top_categories.map(c => c.count));
+          payload.top_categories.forEach((cat) => {
+            const percentage = maxCount > 0 ? Math.round((cat.count / maxCount) * 100) : 0;
+            const categoryBar = document.createElement('div');
+            categoryBar.className = 'category-bar';
+            categoryBar.innerHTML = `
+              <div class="category-name">${cat.name}</div>
+              <div class="category-bar-progress">
+                <div class="category-bar-fill" style="width: ${percentage}%">${cat.count}</div>
+              </div>
+              <div class="category-count">${cat.count}</div>
+            `;
+            topCategoriesContainer.appendChild(categoryBar);
+          });
+        }
 
-          // Update top categories container with styled bars
-          const topCategoriesContainer = document.getElementById('topCategoriesContainer');
-          if (topCategoriesContainer && labels.length > 0) {
-            topCategoriesContainer.innerHTML = '';
-            const maxCount = Math.max(...data);
-            labels.forEach((label, idx) => {
-              const count = data[idx];
-              const percentage = maxCount > 0 ? Math.round((count / maxCount) * 100) : 0;
-              const categoryBar = document.createElement('div');
-              categoryBar.className = 'category-bar';
-              categoryBar.innerHTML = `\n                <div class="category-name">${label}</div>\n                <div class="category-bar-progress">\n                  <div class="category-bar-fill" style="width: ${percentage}%">${count}</div>\n                </div>\n                <div class="category-count">${count}</div>\n              `;
-              topCategoriesContainer.appendChild(categoryBar);
-            });
+        // === APPROVAL TIME ===
+        if (payload.approval_times && payload.approval_times.values && payload.approval_times.values.length > 0) {
+          const validValues = payload.approval_times.values.filter(v => v !== null);
+          if (validValues.length > 0) {
+            const avgTime = validValues.reduce((a, b) => a + b) / validValues.length;
+            document.getElementById('approvalTimeDays').textContent = Math.round(avgTime * 10) / 10;
           }
         }
 
-        // user approval time
-        if (payload.approval_times) {
-          const atLabels = payload.approval_times.dates || [];
-          const atData = payload.approval_times.values || [];
-          
-          // Display average approval time
-          if (atData.length > 0) {
-            const avgApprovalTime = Math.round((atData.reduce((a,b)=>a+b)/atData.length) * 10) / 10;
-            const approvalTimeDaysEl = document.getElementById('approvalTimeDays');
-            if (approvalTimeDaysEl) {
-              approvalTimeDaysEl.textContent = avgApprovalTime;
-            }
-          }
-        }
-
-        // recent activity
+        // === RECENT ACTIVITY ===
         const userRecent = document.getElementById('userRecentActivity');
-        if (payload.recent_activities && Array.isArray(payload.recent_activities) && payload.recent_activities.length) {
+        if (payload.recent_activities && payload.recent_activities.length > 0) {
           userRecent.innerHTML = '';
-          payload.recent_activities.slice(0,20).forEach(act=>{
+          payload.recent_activities.slice(0, 20).forEach(act => {
             const row = document.createElement('div');
             row.className = 'activity-item';
             row.innerHTML = `
-              <div class="activity-title">${act.title || act.item || act.user}</div>
+              <div class="activity-title">${act.title || 'Sans titre'}</div>
               <div class="activity-action">${act.action || ''}</div>
-              <div class="activity-time">🕐 ${act.when}</div>
+              <div class="activity-time">🕐 ${formatDate(act.when)}</div>
             `;
             userRecent.appendChild(row);
           });
         }
 
-        // Mettre à jour les sections supplémentaires
+        // === SUMMARY METRICS ===
         document.getElementById('userSuccessRate').textContent = payload.approval_rate || '-';
-        document.getElementById('userAvgApprovalTime').textContent = (payload.approval_times && payload.approval_times.values && payload.approval_times.values.length > 0) ? Math.round(payload.approval_times.values.reduce((a,b)=>a+b)/payload.approval_times.values.length * 10) / 10 : '-';
+        if (payload.approval_times && payload.approval_times.daily_average) {
+          document.getElementById('userAvgApprovalTime').textContent = payload.approval_times.daily_average;
+        }
         
-        // Top category
         if (payload.top_categories && payload.top_categories.length > 0) {
           document.getElementById('userTopCategory').textContent = payload.top_categories[0].name;
         }
 
-        // Approved articles section
+        // === APPROVED ARTICLES ===
         const approvedArticlesDiv = document.getElementById('userApprovedArticles');
-        if (payload.approved_articles && Array.isArray(payload.approved_articles) && payload.approved_articles.length > 0) {
+        if (payload.approved_articles && payload.approved_articles.length > 0) {
           approvedArticlesDiv.innerHTML = '';
           payload.approved_articles.slice(0, 10).forEach(article => {
             const row = document.createElement('div');
@@ -939,18 +1133,17 @@
                   <strong>📁 Catégorie:</strong> ${article.category}
                 </div>
                 <div class="approved-article-meta-item">
-                  <strong>❤️ Likes:</strong> ${article.length || article.likes || 0}
-                </div>
-                <div class="approved-article-meta-item">
-                  <strong>📅 Date:</strong> ${article.date}
+                  <strong>📅 Date:</strong> ${formatDate(article.date)}
                 </div>
               </div>
             `;
             approvedArticlesDiv.appendChild(row);
           });
         }
+
+        updateLastUpdate();
       })
-      .catch(err => console.error('Erreur dashboard utilisateur:', err));
+      .catch(err => console.error('Erreur dashboard:', err));
   }
 
   function startAutoRefresh(intervalSec) {
@@ -960,142 +1153,30 @@
     }
   }
 
-  // Fonction pour mettre à jour les affichages
   function updateDashboardInfo() {
     const periodValue = rangeSelect.value;
     const refreshValue = parseInt(autoRefreshSelect.value);
     
-    // Mettre à jour la période
-    const periodTexts = {
-      '7': '7 jours',
-      '30': '30 jours',
-      '90': '90 jours',
-      '180': '180 jours'
-    };
+    const periodTexts = { '7': '7 jours', '30': '30 jours', '90': '90 jours', '180': '180 jours' };
     document.getElementById('periodDisplay').textContent = periodTexts[periodValue] || periodValue + ' jours';
     
-    // Mettre à jour l'actualisation
-    const refreshTexts = {
-      '0': 'Désactivée',
-      '30': 'Toutes les 30 secondes',
-      '60': 'Toutes les 1 minute',
-      '300': 'Toutes les 5 minutes'
-    };
-    const refreshDisplay = document.getElementById('refreshDisplay');
-    refreshDisplay.textContent = refreshTexts[refreshValue] || 'Désactivée';
-    refreshDisplay.classList.toggle('active', refreshValue > 0);
+    const refreshTexts = { '0': 'Désactivée', '30': 'Toutes les 30s', '60': 'Toutes les 1 min', '300': 'Toutes les 5 min' };
+    document.getElementById('refreshDisplay').textContent = refreshTexts[refreshValue] || 'Désactivée';
     
-    // Mettre à jour la dernière actualisation
     updateLastUpdate();
   }
 
   function updateLastUpdate() {
     const now = new Date();
-    const timeString = now.toLocaleTimeString('fr-FR', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      second: '2-digit'
-    });
+    const timeString = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     document.getElementById('lastUpdateDisplay').textContent = 'À ' + timeString;
   }
 
+  // Initialize
   fetchAndRender(rangeSelect.value || 30);
   updateDashboardInfo();
 
-  // Initialize charts from server-rendered user metrics (immediate UX)
-  function initUserMonthlyChartFromServer(){
-    try{
-      const raw = document.getElementById('userMonthlyData');
-      if(!raw) return;
-      let rawData;
-      try { rawData = JSON.parse(raw.textContent || '[]'); } catch(e) { rawData = []; }
-      let entries = [];
-      if (Array.isArray(rawData)) {
-        entries = rawData.filter(Boolean).map(i => Array.isArray(i) ? [String(i[0]), Number(i[1] || 0)] : [String(i[0] || ''), Number((i.count || i[1]) || 0)]);
-      } else if (rawData && typeof rawData === 'object') {
-        entries = Object.entries(rawData).map(([k,v]) => [String(k), Number(v || 0)]);
-      }
-      if (!entries || entries.length === 0) return;
-      entries.sort((a,b) => (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)));
-      const labels = entries.map(e=>e[0]);
-      const data = entries.map(e=>Number(e[1]||0));
-      const formattedLabels = labels.map(l => { try{ const parts = l.split('-'); if(parts.length===2){ const month=Number(parts[1]); const year=parts[0]; return new Date(year, month-1).toLocaleString('fr-FR',{month:'short', year:'numeric'}); } }catch(e){} return l; });
-      try{
-        DashboardCharts.initOrUpdateLineChart('userChart', 'userMonthlyChartInstance', formattedLabels, data, { plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } } });
-      }catch(e){
-        const ctx = document.getElementById('userChart'); if(!ctx) return;
-        if(window.userMonthlyChart){ window.userMonthlyChart.data.labels = formattedLabels; window.userMonthlyChart.data.datasets[0].data = data; window.userMonthlyChart.update(); }
-        else { window.userMonthlyChart = new Chart(ctx.getContext('2d'), { type: 'line', data: { labels: formattedLabels, datasets:[{label:'Soumissions', data, borderColor:'#007bff', backgroundColor:'rgba(0,123,255,0.08)', fill:true, tension:0.4}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}} }); }
-      }
-    }catch(e){ console.warn('initUserMonthlyChartFromServer', e); }
-  }
-
-  function initUserApprovalFromServer(){
-    try{
-      const avg = {{ user_avg_approval_days|default:'null' }};
-      const el = document.getElementById('userApprovalTimeChart');
-      if(el && avg !== null){
-        const labels = ['Moy.']; const data = [Number(avg) || 0];
-        try{
-          DashboardCharts.initOrUpdateLineChart('userApprovalTimeChart', 'userApprovalTimeChartInstance', labels, data, { plugins:{legend:{display:false}}, responsive:true, maintainAspectRatio:false });
-        }catch(e){
-          if(window.userApprovalTimeChart){ window.userApprovalTimeChart.data.labels = labels; window.userApprovalTimeChart.data.datasets[0].data = data; window.userApprovalTimeChart.update(); }
-          else { window.userApprovalTimeChart = new Chart(el.getContext('2d'), { type:'line', data:{labels, datasets:[{label:'Temps moyen (jours)', data, borderColor:'#ffc107', backgroundColor:'rgba(255,193,7,0.06)', tension:0.3}]}, options:{responsive:true, maintainAspectRatio:false} }); }
-        }
-        const seedEl = document.getElementById('userAvgApprovalTime'); if(seedEl) seedEl.textContent = avg;
-      }
-    }catch(e){ console.warn('initUserApprovalFromServer', e); }
-  }
-
-  // seed KPI cards if empty
-  (function seedUserKPIs(){
-    try{
-      const map = {'totalSubCount':'{{ total_submissions }}','approvedSubCount':'{{ approved }}','rejectedSubCount':'{{ rejected }}','pendingSubCount':'{{ pending }}'};
-      Object.entries(map).forEach(([id,val])=>{ const el=document.getElementById(id); if(el && (!el.textContent || el.textContent.trim()==='')) el.textContent = val; });
-      const avgEl = document.getElementById('avgSubUser'); if(avgEl && (avgEl.textContent||'').trim()==='-'){
-        try{
-          const raw = document.getElementById('userMonthlyData');
-          if(raw){ const arr = JSON.parse(raw.textContent||'[]'); if(arr.length){ const sum = arr.reduce((s,i)=>s+ (Array.isArray(i)? i[1]: (i.count || 0)),0); avgEl.textContent = Math.round((sum/arr.length)*100)/100; } }
-        }catch(e){}
-      }
-    }catch(e){ /* silent */ }
-  })();
-
-  initUserMonthlyChartFromServer();
-  initUserApprovalFromServer();
-
-  // Fetch persisted per-user metrics endpoint and update UI when available
-  function fetchUserPersistedMetrics() {
-    fetch('{% url "articles:user_dashboard_metrics" %}')
-      .then(r => r.json())
-      .then(obj => {
-        if (!obj || obj.status !== 'ok' || !obj.metrics) return;
-        const metrics = obj.metrics;
-        // update monthly data script
-        const el = document.getElementById('userMonthlyData');
-        if (el) el.textContent = JSON.stringify(metrics.monthly_articles || []);
-        try { initUserMonthlyChartFromServer(); } catch(e) { console.warn('reinit user monthly', e); }
-        if (typeof metrics.avg_approval_days !== 'undefined' && metrics.avg_approval_days !== null) {
-          const avgEl = document.getElementById('userAvgApprovalTime'); if (avgEl) avgEl.textContent = metrics.avg_approval_days;
-        }
-        if (metrics.submissions_summary) {
-          const s = metrics.submissions_summary;
-          const pendingEl = document.getElementById('pendingSubCount'); if (pendingEl && s.pending != null) pendingEl.textContent = s.pending;
-          const approvedEl = document.getElementById('approvedSubCount'); if (approvedEl && s.approved != null) approvedEl.textContent = s.approved;
-          const rejectedEl = document.getElementById('rejectedSubCount'); if (rejectedEl && s.rejected != null) rejectedEl.textContent = s.rejected;
-        }
-      })
-      .catch(e => {/* ignore */});
-  }
-
-  // Poll per-user persisted metrics every 60s to keep chart in sync (non-intrusive)
-  let userMetricsPoller = null;
-  function startUserMetricsPoller(intervalSec) {
-    if (userMetricsPoller) clearInterval(userMetricsPoller);
-    if (intervalSec > 0) userMetricsPoller = setInterval(fetchUserPersistedMetrics, intervalSec * 1000);
-  }
-  startUserMetricsPoller(60);
-
+  // Event listeners
   rangeSelect.addEventListener('change', () => {
     fetchAndRender(rangeSelect.value);
     startAutoRefresh(parseInt(autoRefreshSelect.value));
@@ -1109,4 +1190,3 @@
 })();
 </script>
 {% endblock %}
-{% comment %} {% endblock %} {% endcomment %}

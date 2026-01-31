@@ -76,7 +76,15 @@ def user_dashboard(request):
 
 @login_required
 def user_dashboard_data(request):
-    """Endpoint JSON: submissions de l'utilisateur par jour + stats complètes."""
+    """
+    Endpoint JSON: données complètes du dashboard utilisateur.
+    - Soumissions par jour (graphique principal)
+    - Répartition par statut
+    - Top catégories
+    - Temps moyen d'attente
+    - Activité récente
+    - Articles approuvés
+    """
     try:
         days = int(request.GET.get('days', 30))
     except (ValueError, TypeError):
@@ -86,6 +94,7 @@ def user_dashboard_data(request):
     end = timezone.now().date()
     start = end - timedelta(days=days - 1)
 
+    # === 1. SOUMISSIONS PAR JOUR (graphique principal) ===
     dates = []
     counts = []
     for i in range(days):
@@ -94,27 +103,39 @@ def user_dashboard_data(request):
         cnt = Submission.objects.filter(user=request.user, created_at__date=day).count()
         counts.append(cnt)
 
-    choice_map = dict(Submission.STATUS_CHOICES)
-    status_counts_qs = Submission.objects.filter(user=request.user).values('status').annotate(count=Count('pk'))
-    status_map = {choice_map.get(item['status'], item['status']): item['count'] for item in status_counts_qs}
-
     total = sum(counts) if counts else 0
     average = (total / len(counts)) if counts else 0
-    max_submissions = max(counts) if counts else 0
-    min_submissions = min(counts) if counts else 0
-
+    
+    # Tendance
     mid = len(counts) // 2
     first_half = sum(counts[:mid]) if mid > 0 else 0
     second_half = sum(counts[mid:]) if mid < len(counts) else 0
     trend = 'up' if second_half > first_half else ('down' if second_half < first_half else 'stable')
 
-    # Top categories for this user's submissions
+    # === 2. RÉPARTITION PAR STATUT ===
+    choice_map = dict(Submission.STATUS_CHOICES)
+    status_counts_qs = Submission.objects.filter(user=request.user).values('status').annotate(count=Count('pk'))
+    status_map = {choice_map.get(item['status'], item['status']): item['count'] for item in status_counts_qs}
+    
+    # Assurer que tous les statuts sont présents
+    pending_count = status_map.get('En attente', 0)
+    approved_count = status_map.get('Approuvé', 0)
+    rejected_count = status_map.get('Rejeté', 0)
+    
+    # === 3. TAUX DE SUCCÈS & APPROBATION ===
+    user_total = Submission.objects.filter(user=request.user).count()
+    user_approved = Submission.objects.filter(user=request.user, status=Submission.STATUS_APPROVED).count()
+    approval_rate = round((user_approved / user_total) * 100, 2) if user_total > 0 else 0
+
+    # === 4. TOP CATÉGORIES ===
     top_cats_qs = Submission.objects.filter(user=request.user, category__isnull=False).values('category__name').annotate(count=Count('id')).order_by('-count')[:5]
     top_categories = [{'name': c['category__name'] or 'Autre', 'count': c['count']} for c in top_cats_qs]
 
-    # Approval times (avg delta per day)
+    # === 5. TEMPS MOYEN D'ATTENTE (APPROVAL TIME) ===
     approval_dates = []
     approval_values = []
+    daily_avg_approvals = None
+    
     for i in range(days):
         day = start + timedelta(days=i)
         approval_dates.append(day.strftime('%Y-%m-%d'))
@@ -124,38 +145,64 @@ def user_dashboard_data(request):
             approval_values.append(None)
         else:
             approval_values.append(round(avg.total_seconds() / 86400, 2))
+    
+    # Calcul de la moyenne globale
+    approved_delta_all = Submission.objects.filter(user=request.user, status=Submission.STATUS_APPROVED).annotate(delta=ExpressionWrapper(F('reviewed_at') - F('created_at'), output_field=DurationField())).aggregate(avg=Avg('delta'))
+    if approved_delta_all and approved_delta_all.get('avg'):
+        daily_avg_approvals = round(approved_delta_all['avg'].total_seconds() / 86400, 2)
 
-    user_total = Submission.objects.filter(user=request.user).count()
-    user_approved = Submission.objects.filter(user=request.user, status=Submission.STATUS_APPROVED).count()
-    approval_rate = round((user_approved / user_total) * 100, 2) if user_total > 0 else 0
-
+    # === 6. ARTICLES APPROUVÉS ===
     approved_articles = []
-    for s in Submission.objects.filter(user=request.user, status=Submission.STATUS_APPROVED).select_related('category').order_by('-created_at')[:10]:
+    for s in Submission.objects.filter(user=request.user, status=Submission.STATUS_APPROVED).select_related('category').order_by('-reviewed_at')[:10]:
         approved_articles.append({
             'title': s.title if hasattr(s, 'title') else getattr(s, 'article_title', ''),
             'category': s.category.name if s.category else 'Autre',
-            'date': s.created_at.astimezone(datetime.timezone.utc).isoformat() if s.created_at else '',
+            'date': (s.reviewed_at or s.created_at).astimezone(datetime.timezone.utc).isoformat() if (s.reviewed_at or s.created_at) else '',
         })
 
+    # === 7. ACTIVITÉ RÉCENTE ===
     recent = Submission.objects.filter(user=request.user).order_by('-created_at')[:20]
     recent_activities = []
     for e in recent:
-        action = 'soumis' if e.status == Submission.STATUS_PENDING else ('approuvé' if e.status == Submission.STATUS_APPROVED else 'rejeté')
-        recent_activities.append({'actor': request.user.get_full_name() or request.user.username, 'action': f"a {action}", 'title': getattr(e, 'title', ''), 'when': e.created_at.astimezone(datetime.timezone.utc).isoformat() if e.created_at else ''})
+        status_text = 'soumis' if e.status == Submission.STATUS_PENDING else ('approuvé' if e.status == Submission.STATUS_APPROVED else 'rejeté')
+        recent_activities.append({
+            'actor': request.user.get_full_name() or request.user.username, 
+            'action': f"a {status_text}", 
+            'title': getattr(e, 'title', ''), 
+            'when': e.created_at.astimezone(datetime.timezone.utc).isoformat() if e.created_at else '',
+            'status': e.status
+        })
 
     return JsonResponse({
+        # Graphique principal
         'dates': dates,
         'counts': counts,
-        'status': status_map,
         'total': total,
         'average': round(average, 2),
-        'max': max_submissions,
-        'min': min_submissions,
         'trend': trend,
+        
+        # Répartition par statut
+        'status': {
+            'En attente': pending_count,
+            'Approuvé': approved_count,
+            'Rejeté': rejected_count,
+        },
+        
+        # Top catégories
         'top_categories': top_categories,
-        'approval_times': {'dates': approval_dates, 'values': approval_values},
+        
+        # Temps moyen d'attente
+        'approval_times': {
+            'dates': approval_dates, 
+            'values': approval_values,
+            'daily_average': daily_avg_approvals
+        },
         'approval_rate': approval_rate,
+        
+        # Articles approuvés
         'approved_articles': approved_articles,
+        
+        # Activité récente
         'recent_activities': recent_activities,
     })
 

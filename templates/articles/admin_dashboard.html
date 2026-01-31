@@ -172,6 +172,32 @@
         color: #0066CC;
     }
 
+    /* Styles for metric cards in charts section */
+    .chart-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+    }
+
+    .chart-card h4 {
+        margin: 0 0 1rem 0;
+        font-size: 1.1rem;
+        color: #0066CC;
+        font-weight: 700;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 300px;
+        margin-top: 1rem;
+    }
+
+    .chart-wrapper.small {
+        height: 200px;
+    }
+
     @media (max-width: 768px) {
         .dashboard-page {
             padding: 1rem;
@@ -192,6 +218,10 @@
         .cards-grid {
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 1rem;
+        }
+
+        .charts {
+            grid-template-columns: 1fr;
         }
     }
   </style>
@@ -265,6 +295,12 @@
         <div>
             <div style="font-size: 0.85rem; color: #999; font-weight: 600;">Dernière métriques:</div>
             <div style="font-size: 1.1rem; color: #0066CC; font-weight: 700;" id="metricsLastUpdateDisplay">—</div>
+
+          <!-- Admin Dashboard Header -->
+          <section style="background: linear-gradient(135deg, #0066CC 0%, #004099 100%); color: white; padding: 2rem; border-radius: 1.2rem; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0, 102, 204, 0.2);">
+            <h2 style="margin: 0; font-size: 2rem; font-weight: 700;">📊 Tableau de Bord — Administration</h2>
+            <p style="margin: 0.75rem 0 0 0; font-size: 1rem; opacity: 0.95;">Suivi des soumissions, utilisateurs et performances globales</p>
+          </section>
         </div>
     </div>
 
@@ -306,26 +342,67 @@
     </div>
   </section>
 
+  <!-- Enhanced charts section: Soumissions par jour + Utilisateurs actifs -->
   <section class="charts">
-    <div class="chart-card">
+    <div class="chart-card" style="grid-column: 1 / -1;">
       <h4>📊 Soumissions par jour</h4>
       <div class="chart-wrapper"><canvas id="adminChart"></canvas></div>
     </div>
-    <div class="chart-card small">
+  </section>
+
+  <!-- KPI Row: Utilisateurs + Moyenne + Répartition -->
+  <section class="charts">
+    <div class="chart-card">
+      <h4>👥 Utilisateurs Actifs</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem 0;">
+        <div style="text-align: center;">
+          <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Total</div>
+          <div style="font-size: 2.5rem; font-weight: 800; color: #0066CC;" id="adminActiveUsersCount">-</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Tendance</div>
+          <div style="font-size: 2.5rem;" id="adminUsersTrend">➡️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h4>📈 Moyenne/Jour</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem 0;">
+        <div style="text-align: center;">
+          <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Moyenne</div>
+          <div style="font-size: 2.5rem; font-weight: 800; color: #28a745;" id="adminAvgSubmissionsCount">-</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Tendance</div>
+          <div style="font-size: 2.5rem;" id="adminAvgTrend">➡️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
       <h4>🎯 Répartition par statut</h4>
       <div class="chart-wrapper small"><canvas id="adminStatusChart"></canvas></div>
     </div>
   </section>
   
-  <!-- Additional charts row -->
+  <!-- Top categories + Approval time -->
   <section class="charts">
     <div class="chart-card">
       <h4>🏷️ Top catégories</h4>
       <div class="chart-wrapper"><canvas id="adminTopCategoriesChart"></canvas></div>
     </div>
-    <div class="chart-card small">
+    <div class="chart-card">
       <h4>⏱️ Temps moyen d'approbation</h4>
-      <div class="chart-wrapper small"><canvas id="adminApprovalTimeChart"></canvas></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem 0; text-align: center;">
+        <div>
+          <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Moyenne (jours)</div>
+          <div style="font-size: 2.5rem; font-weight: 800; color: #dc3545;" id="adminApprovalTimeDays">-</div>
+        </div>
+        <div>
+          <div class="chart-wrapper small"><canvas id="adminApprovalTimeChart"></canvas></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -524,11 +601,42 @@
         document.getElementById('pendingTrend').textContent = getTrendArrow(payload.trend);
         document.getElementById('pendingTrend').style.color = getTrendColor(payload.trend);
 
+        // === UPDATE NEW METRIC CARDS ===
+        // 1. Utilisateurs Actifs
+        document.getElementById('adminActiveUsersCount').textContent = payload.active_users || '-';
+        const usersTrendColor = getTrendColor(payload.trend);
+        document.getElementById('adminUsersTrend').textContent = getTrendArrow(payload.trend).split(' ')[0];
+        document.getElementById('adminUsersTrend').style.color = usersTrendColor;
+
+        // 2. Moyenne/Jour
+        document.getElementById('adminAvgSubmissionsCount').textContent = payload.average || '-';
+        const avgTrendColor = getTrendColor(payload.trend);
+        document.getElementById('adminAvgTrend').textContent = getTrendArrow(payload.trend).split(' ')[0];
+        document.getElementById('adminAvgTrend').style.color = avgTrendColor;
+
+        // 3. Temps moyen d'approbation
+        if (payload.approval_times && payload.approval_times.values && payload.approval_times.values.length > 0) {
+          const validTimes = payload.approval_times.values.filter(v => v !== null && v !== undefined);
+          if (validTimes.length > 0) {
+            const avgTime = validTimes.reduce((a, b) => a + b, 0) / validTimes.length;
+            document.getElementById('adminApprovalTimeDays').textContent = avgTime.toFixed(1);
+          }
+        }
+
         // main bar chart with animation (use centralized helper)
         try {
           mainChart = DashboardCharts.initOrUpdateBarChart('adminChart', 'adminMainChart', labels, data, {
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+            plugins: { legend: { display: true, position: 'top' } },
+            scales: { 
+              y: { 
+                beginAtZero: true, 
+                ticks: { stepSize: Math.max(1, Math.ceil(Math.max(...data) / 5)) },
+                title: { display: true, text: 'Nombre de soumissions' }
+              },
+              x: {
+                title: { display: true, text: 'Date' }
+              }
+            },
             animation: { duration: 500 }
           });
         } catch (e) {
@@ -555,12 +663,68 @@
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                plugins: { legend: { display: true, position: 'top' } },
+                scales: { 
+                  y: { 
+                    beginAtZero: true, 
+                    ticks: { stepSize: Math.max(1, Math.ceil(Math.max(...data) / 5)) },
+                    title: { display: true, text: 'Nombre de soumissions' }
+                  },
+                  x: {
+                    title: { display: true, text: 'Date' }
+                  }
+                },
                 animation: { duration: 500 }
               }
             });
           }
+        }
+        // Use line chart instead (correlation curve)
+        const ctx = document.getElementById('adminChart').getContext('2d');
+        if (mainChart) {
+          mainChart.data.labels = labels;
+          mainChart.data.datasets[0].data = data;
+          mainChart.update('active');
+        } else {
+          mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Soumissions',
+                data,
+                borderColor: '#0066CC',
+                backgroundColor: 'rgba(0, 102, 204, 0.08)',
+                borderWidth: 3,
+                pointRadius: 5,
+                pointBackgroundColor: '#0066CC',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 7,
+                fill: true,
+                tension: 0.4,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { 
+                legend: { display: true, position: 'top' },
+                filler: { propagate: true }
+              },
+              scales: { 
+                y: { 
+                  beginAtZero: true,
+                  ticks: { stepSize: Math.max(1, Math.ceil(Math.max(...data) / 5)) },
+                  title: { display: true, text: 'Nombre de soumissions' }
+                },
+                x: {
+                  title: { display: true, text: 'Date' }
+                }
+              },
+              animation: { duration: 500 }
+            }
+          });
         }
 
   // status doughnut
@@ -891,22 +1055,39 @@
         return l;
       });
       try {
-        DashboardCharts.initOrUpdateBarChart('monthlyArticlesChart', 'monthlyArticlesChartInstance', formattedLabels, data, {
-          plugins:{legend:{display:false}},
-          scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } }
-        });
-      } catch(e) {
-        const ctxM = document.getElementById('monthlyArticlesChart');
-        if(!ctxM) return;
-        if(window.monthlyChart){
-          window.monthlyChart.data.labels = formattedLabels; window.monthlyChart.data.datasets[0].data = data; window.monthlyChart.update();
+        // Prefer existing global chart instance to avoid duplicates
+        if (window.monthlyChart) {
+          window.monthlyChart.data.labels = formattedLabels;
+          window.monthlyChart.data.datasets[0].data = data;
+          window.monthlyChart.update();
+        } else if (typeof DashboardCharts !== 'undefined' && DashboardCharts.initOrUpdateBarChart) {
+          // Use centralized helper when available. It should create or update the instance.
+          DashboardCharts.initOrUpdateBarChart('monthlyArticlesChart', 'monthlyArticlesChartInstance', formattedLabels, data, {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          });
+          // If helper stored the instance under the provided instance name, mirror it to window.monthlyChart
+          try { window.monthlyChart = window.monthlyArticlesChartInstance || window.monthlyChart; } catch(e) { /* safe guard */ }
         } else {
+          const ctxM = document.getElementById('monthlyArticlesChart');
+          if (!ctxM) return;
+          // Create a single Chart instance and store it on window to keep a single source of truth
           window.monthlyChart = new Chart(ctxM.getContext('2d'), {
             type: 'bar',
-            data: { labels: formattedLabels, datasets: [{ label: 'Articles/mois', data, backgroundColor: 'rgba(0,123,255,0.6)', borderRadius:6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}} }
+            data: {
+              labels: formattedLabels,
+              datasets: [{ label: 'Articles/mois', data, backgroundColor: 'rgba(0,123,255,0.6)', borderRadius: 6 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
           });
         }
+      } catch(e) {
+        console.error('initMonthlyChart error', e);
       }
     }catch(e){ console.error('initMonthlyChart error', e); }
   }
