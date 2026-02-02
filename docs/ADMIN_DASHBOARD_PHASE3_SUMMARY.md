@@ -28,7 +28,7 @@ templates/articles/admin_dashboard.html (1201 lignes)
 docs/ADMIN_DASHBOARD_PHASE3.md (200 lignes)
 docs/TESTING_ADMIN_PHASE3.md (250 lignes)
 ```
-
+<!-- s -->
 ---
 
 ## 🎨 Visuels
