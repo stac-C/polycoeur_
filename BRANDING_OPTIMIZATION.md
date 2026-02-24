@@ -17,7 +17,7 @@
 
 **Code ajouté**:
 ```html
-<span class="brand-name">PolyCoeur</span>
+<span class="brand-name">PolyCoeu</span>
 ```
 
 **Styles CSS**:
