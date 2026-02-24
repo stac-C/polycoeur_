@@ -53,35 +53,56 @@
 
 /* Login button styling */
 .btn-login {
-    background: var(--accent-orange);
+    background: linear-gradient(135deg, #FF9900 0%, #FF8800 100%);
     color: #fff !important;
-    padding: 0.4rem 0.75rem;
+    padding: 0.5rem 1rem;
     border-radius: 6px;
     font-weight: 700;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(255, 153, 0, 0.2);
 }
-.btn-login:hover { background: #ffb84d10; color: #fff; }
+.btn-login:hover { 
+    background: linear-gradient(135deg, #FF8800 0%, #FF7700 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 153, 0, 0.3);
+    color: #fff; 
+}
+.btn-login:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(255, 153, 0, 0.25);
+}
 
 /* Icon inside login button */
 .btn-login .login-icon {
     width: 16px;
     height: 16px;
     vertical-align: middle;
-    margin-right: 0.45rem;
     display: inline-block;
 }
 
 /* Signup subtle button */
 .btn-signup {
     background: transparent;
-    border: 1px solid rgba(0,0,0,0.06);
-    padding: 0.35rem 0.6rem;
+    border: 2px solid #0066CC;
+    padding: 0.4rem 0.8rem;
     border-radius: 6px;
-    color: var(--text-dark);
+    color: #0066CC;
     text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
 }
-.btn-signup:hover { border-color: rgba(0,0,0,0.12); }
+.btn-signup:hover { 
+    background: rgba(0, 102, 204, 0.08);
+    border-color: #0052A3;
+    color: #0052A3;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(0, 102, 204, 0.15);
+}
 
 /* Make login prominent in mobile menu */
 @media (max-width:1008px) {
@@ -103,23 +124,43 @@
 .logo-link {
     display: inline-flex;
     align-items: center;
+    gap: 0.75rem;
     margin-right: 1rem !important;
-    transition: transform 0.2s;
+    transition: all 0.3s ease;
+    text-decoration: none;
 }
 
 .logo-link:hover {
-    transform: scale(1.05);
+    transform: translateY(-2px);
 }
 
 .logo {
     height: auto;
     max-width: 50px;
     display: block;
-    transition: filter 0.2s;
+    transition: filter 0.3s ease;
+    flex-shrink: 0;
 }
 
 .logo-link:hover .logo {
-    filter: brightness(1.1) drop-shadow(0 2px 4px rgba(0, 102, 204, 0.2));
+    filter: brightness(1.15) drop-shadow(0 3px 8px rgba(0, 102, 204, 0.25));
+}
+
+.brand-name {
+    font-size: 1.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #0066CC 0%, #FF9900 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.logo-link:hover .brand-name {
+    letter-spacing: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 102, 204, 0.15));
 }
 
 .nav-left {
@@ -527,6 +568,10 @@
         display: none
     }
 
+    .brand-name {
+        display: none;
+    }
+
     .mobile-menu {
         position: fixed;
         display: block;
@@ -560,6 +605,16 @@
     }
 }
 
+@media (max-width: 768px) {
+    .brand-name {
+        display: none;
+    }
+
+    .logo {
+        max-width: 45px;
+    }
+}
+
 /* desktop display - hide hamburger on large screens */
 @media (min-width: 1008px) {
     .hamburger {
@@ -569,6 +624,10 @@
 
     .mobile-menu {
         display: none !important;
+    }
+
+    .brand-name {
+        display: inline;
     }
 }
 
